@@ -1,0 +1,2734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gaming Tournament</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0F172A;
+            --secondary-bg: #1E293B;
+            --card-bg: #1E293B;
+            --text-primary: #E2E8F0;
+            --text-secondary: #94A3B8;
+            --accent-color: #FACC15;
+            --accent-gradient: linear-gradient(135deg, #FACC15, #F59E0B);
+            --primary-button-bg: #3B82F6;
+            --border-color: #334155;
+            --bottom-nav-bg: #0F172A;
+            --success-color: #10B981;
+            --danger-color: #EF4444;
+            --warning-color: #F59E0B;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(30, 41, 59, 0.85);
+            --glow-accent: 0 0 20px rgba(250, 204, 21, 0.3);
+            --glow-blue: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            padding-top: 70px;
+            padding-bottom: 80px;
+            min-height: 100vh;
+            overscroll-behavior-y: contain;
+            background-image: radial-gradient(ellipse at top, rgba(59,130,246,0.06) 0%, transparent 60%),
+                              radial-gradient(ellipse at bottom right, rgba(250,204,21,0.04) 0%, transparent 50%);
+        }
+
+        
+        /* ===== LIGHTNING / ELECTRIC ANIMATIONS ===== */
+        @keyframes lightningFlash {
+            0%, 100% { box-shadow: 0 0 5px rgba(96,165,250,0.4), 0 0 10px rgba(250,204,21,0.2); }
+            45%      { box-shadow: 0 0 8px rgba(96,165,250,0.5), 0 0 18px rgba(250,204,21,0.3); }
+            50%      { box-shadow: 0 0 25px rgba(186,230,253,0.95), 0 0 60px rgba(96,165,250,0.85), 0 0 90px rgba(250,204,21,0.6); }
+            55%      { box-shadow: 0 0 10px rgba(96,165,250,0.5), 0 0 20px rgba(250,204,21,0.3); }
+        }
+        @keyframes lightningBorder {
+            0%,100% { border-color: rgba(96,165,250,0.4); }
+            50%     { border-color: rgba(186,230,253,1); }
+        }
+        @keyframes electricSweep {
+            0%   { background-position: -200% 0; opacity:0; }
+            40%  { opacity: 1; }
+            100% { background-position: 200% 0; opacity:0; }
+        }
+        @keyframes boltPulse {
+            0%,100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(250,204,21,0.6)); }
+            50%     { transform: scale(1.15); filter: drop-shadow(0 0 14px rgba(186,230,253,1)) drop-shadow(0 0 22px rgba(250,204,21,0.8)); }
+        }
+        @keyframes sparkRotate { to { transform: rotate(360deg); } }
+
+        .lightning {
+            position: relative;
+            animation: lightningFlash 3.2s ease-in-out infinite;
+            overflow: hidden;
+        }
+        .lightning::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: linear-gradient(110deg, transparent 30%, rgba(186,230,253,0.55) 48%, rgba(250,204,21,0.45) 52%, transparent 70%);
+            background-size: 250% 100%;
+            animation: electricSweep 3.2s ease-in-out infinite;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            z-index: 1;
+        }
+        .lightning > * { position: relative; z-index: 2; }
+
+        .lightning-soft { animation: lightningFlash 4s ease-in-out infinite; }
+        .lightning-border { border: 1px solid rgba(96,165,250,0.4); animation: lightningBorder 2.4s ease-in-out infinite; }
+        .bolt-icon { display:inline-block; animation: boltPulse 1.8s ease-in-out infinite; color: #FACC15; }
+
+        /* Lightning bolt SVG corner accent */
+        .spark-corner {
+            position:absolute; top:-6px; right:-6px;
+            width:24px; height:24px;
+            background: radial-gradient(circle, rgba(250,204,21,0.9) 0%, transparent 70%);
+            border-radius:50%;
+            animation: boltPulse 1.6s ease-in-out infinite;
+            pointer-events:none;
+            z-index:3;
+        }
+
+        /* ===== SPLASH SCREEN ===== */
+        #splashScreen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #splashScreen video, #splashScreen img.splash-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+        }
+        .splash-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(15,23,42,0.3), rgba(15,23,42,0.7));
+            z-index: 1;
+        }
+        .splash-logo-wrapper {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            animation: splashLogoIn 1s cubic-bezier(0.175,0.885,0.32,1.275) both;
+        }
+        .splash-loader-bar {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0%;
+            height: 4px;
+            background: var(--accent-gradient);
+            z-index: 3;
+            transition: width 2.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(250,204,21,0.6);
+        }
+        .splash-default {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            background: linear-gradient(135deg, #0F172A 0%, #1a0533 50%, #0F172A 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .splash-particles {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleFloat linear infinite;
+            opacity: 0;
+        }
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+        @keyframes splashLogoIn {
+            from { opacity: 0; transform: scale(0.3) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .splash-ring {
+            width: 120px; height: 120px;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-color);
+            border-right-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .splash-game-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(250,204,21,0.8);
+            letter-spacing: 2px;
+        }
+        .splash-tagline {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 8px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        #splashScreen.fade-out {
+            animation: splashFadeOut 0.6s ease-out forwards;
+        }
+        @keyframes splashFadeOut {
+            to { opacity: 0; pointer-events: none; }
+        }
+
+        /* ===== GLOBAL ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 10px rgba(250,204,21,0.3); } 50% { box-shadow: 0 0 25px rgba(250,204,21,0.6); } }
+        @keyframes countdownPulse { 0% { transform: scale(1); color: var(--text-primary); } 50% { transform: scale(1.1); color: var(--accent-color); } 100% { transform: scale(1); color: var(--text-primary); } }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px;
+            z-index: 1030;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-logo {
+            width: 42px; height: 42px; border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--accent-color);
+            animation: glow 3s ease-in-out infinite;
+        }
+        .header-title { font-size: 0.9rem; font-weight: 600; }
+        .header-title span { color: var(--accent-color); }
+        .header-game-title { display: none; }
+        .header-back-button {
+            background: rgba(255,255,255,0.1); border: none;
+            color: var(--text-primary); font-size: 1.2rem;
+            width: 36px; height: 36px; border-radius: 10px;
+            display: none; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .header-back-button.visible { display: flex; }
+        .header-back-button:hover { background: rgba(255,255,255,0.2); }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .notification-icon {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary); width: 38px; height: 38px;
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; position: relative; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .notification-icon:hover { background: rgba(255,255,255,0.15); transform: scale(1.05); }
+        .notification-badge {
+            position: absolute; top: -4px; right: -4px;
+            width: 18px; height: 18px; background: var(--danger-color);
+            border-radius: 50%; font-size: 0.6rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--primary-bg);
+            animation: pulse 2s infinite;
+        }
+        .wallet-chip {
+            background: linear-gradient(135deg, rgba(250,204,21,0.2), rgba(251,191,36,0.1));
+            border: 1px solid rgba(250,204,21,0.4);
+            color: var(--accent-color); padding: 6px 12px;
+            border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+            display: flex; align-items: center; gap: 6px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .wallet-chip:hover { box-shadow: var(--glow-accent); transform: scale(1.03); }
+
+        /* ===== SECTIONS ===== */
+        .main-content { padding: 15px; }
+        .section { display: none; }
+        .section.active {
+            display: block;
+            animation: fadeInUp 0.4s ease-out both;
+        }
+        .section-title {
+            font-size: 1.15rem; font-weight: 700;
+            margin-bottom: 18px; color: var(--text-primary);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px; height: 18px;
+            background: var(--accent-gradient);
+            border-radius: 4px;
+        }
+
+        /* ===== CARDS ===== */
+        .custom-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .custom-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+
+        /* ===== BUTTONS ===== */
+        .btn-custom {
+            border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+            padding: 10px 18px; border: none;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .btn-custom::after {
+            content: '';
+            position: absolute; top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s, opacity 0.4s;
+            opacity: 0;
+        }
+        .btn-custom:active::after { width: 200px; height: 200px; opacity: 0; }
+        .btn-custom:active { transform: scale(0.96); }
+        .btn-custom-primary { background: linear-gradient(135deg, var(--primary-button-bg), #2563EB); color: #fff; }
+        .btn-custom-primary:hover { box-shadow: var(--glow-blue); transform: translateY(-1px); }
+        .btn-custom-accent { background: var(--accent-gradient); color: #0F172A; }
+        .btn-custom-accent:hover { box-shadow: var(--glow-accent); transform: translateY(-1px); }
+        .btn-custom-secondary { background: rgba(255,255,255,0.08); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.12); }
+        .btn-custom-secondary:hover { background: rgba(255,255,255,0.14); }
+        .btn-custom-danger { background: linear-gradient(135deg, #EF4444, #DC2626); color: #fff; }
+        .btn-custom-success { background: linear-gradient(135deg, #10B981, #059669); color: #fff; }
+        .btn-custom-link { background: none; border: none; color: var(--primary-button-bg); font-size: 0.9rem; font-weight: 500; padding: 0; cursor: pointer; }
+
+        /* ===== FORM CONTROLS ===== */
+        .form-control, .form-select {
+            background: rgba(15,23,42,0.8);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: var(--text-primary);
+            border-radius: 10px; padding: 10px 14px;
+            transition: all 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(15,23,42,0.9);
+            border-color: var(--accent-color);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(250,204,21,0.15);
+        }
+        .form-control::placeholder { color: var(--text-secondary); opacity: 0.7; }
+        .form-label { color: var(--text-secondary); font-size: 0.88rem; font-weight: 500; margin-bottom: 6px; }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 68px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex; justify-content: space-around; align-items: center;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.4);
+            z-index: 1000;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 0 8px;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--text-secondary); text-decoration: none;
+            flex: 1; padding: 6px 0; cursor: pointer;
+            border: none; background: none; height: 100%;
+            position: relative; border-radius: 12px;
+            transition: color 0.2s;
+        }
+        .nav-item i { font-size: 1.45rem; margin-bottom: 3px; line-height: 1; transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
+        .nav-item span { font-size: 0.62rem; font-weight: 600; line-height: 1; letter-spacing: 0.3px; }
+        .nav-item:hover { color: var(--text-primary); }
+        .nav-item.active { color: var(--accent-color); }
+        .nav-item.active i { transform: translateY(-4px) scale(1.15); }
+        .nav-item.active .nav-dot {
+            position: absolute; bottom: 4px; left: 50%;
+            transform: translateX(-50%);
+            width: 4px; height: 4px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+        .nav-item .nav-indicator {
+            position: absolute; top: 6px; left: 50%;
+            transform: translateX(-50%);
+            width: 36px; height: 36px;
+            background: rgba(250,204,21,0.12);
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .nav-item.active .nav-indicator { opacity: 1; }
+        @keyframes navBounce {
+            0% { transform: translateY(-4px) scale(1.15); }
+            30% { transform: translateY(-8px) scale(1.2); }
+            60% { transform: translateY(-2px) scale(1.1); }
+            100% { transform: translateY(-4px) scale(1.15); }
+        }
+        .nav-item.active i { animation: navBounce 0.4s ease both; }
+
+        /* ===== SWIPER SLIDER ===== */
+        .swiper-container#promotionSliderEl {
+            width: 100%; height: 185px; border-radius: 16px; margin-bottom: 22px;
+            --swiper-pagination-color: var(--accent-color);
+            --swiper-pagination-bullet-size: 7px;
+        }
+        .swiper-slide { border-radius: 16px; }
+        .swiper-slide img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+
+        /* ===== GAME CARDS ===== */
+        .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 14px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .game-card:hover, .game-card:active { transform: scale(0.97); box-shadow: var(--glow-accent); border-color: rgba(250,204,21,0.3); }
+        .game-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
+        .game-card span { display: block; padding: 10px 8px; font-weight: 600; font-size: 0.85rem; text-align: center; }
+        @keyframes cardSlideIn {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .game-card-anim { animation: cardSlideIn 0.4s ease forwards; opacity: 0; }
+
+        /* ===== TOURNAMENT TABS ===== */
+        .tournament-tabs {
+            display: flex; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 4px; border-radius: 12px; margin-bottom: 16px; gap: 4px;
+        }
+        .tab-item {
+            color: var(--text-secondary); background: none; border: none;
+            padding: 8px 12px; font-size: 0.82rem; font-weight: 600;
+            border-radius: 9px; flex-grow: 1; text-align: center;
+            cursor: pointer; transition: all 0.25s; white-space: nowrap;
+        }
+        .tab-item.active { background: var(--primary-button-bg); color: #fff; box-shadow: var(--glow-blue); }
+        .tab-item i { margin-right: 4px; }
+
+        /* ===== TOURNAMENT CARDS ===== */
+        .tournament-card {
+            background: var(--glass-bg);
+            border-radius: 16px; margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .tournament-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+        .tournament-banner-image { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+        .tournament-card-content { padding: 15px; }
+        .tournament-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+        .tournament-card-tags span {
+            background: rgba(255,255,255,0.08); color: var(--text-secondary);
+            font-size: 0.7rem; font-weight: 600; padding: 3px 9px;
+            border-radius: 20px; display: inline-block;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-right: 4px;
+        }
+        /* LIVE TIMER BADGE */
+        .tournament-card-timer {
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text-primary); font-size: 0.72rem; font-weight: 700;
+            padding: 4px 10px; border-radius: 20px;
+            display: flex; align-items: center; gap: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .tournament-card-timer.live {
+            background: rgba(239,68,68,0.2);
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+            animation: pulse 1.5s infinite;
+        }
+        .tournament-card-timer.live::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--danger-color);
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+        .tournament-card-timer .timer-icon { font-size: 0.75rem; }
+        .tournament-card-title {
+            font-size: 1rem; font-weight: 700; margin-bottom: 4px;
+            display: flex; align-items: center; gap: 8px; color: var(--text-primary);
+        }
+        .tournament-card-title i { color: var(--accent-color); }
+        .tournament-datetime {
+            font-size: 0.78rem; color: var(--text-secondary);
+            margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+        }
+        .tournament-countdown {
+            background: linear-gradient(135deg, rgba(250,204,21,0.1), rgba(251,191,36,0.05));
+            border: 1px solid rgba(250,204,21,0.25);
+            border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .countdown-label { font-size: 0.72rem; color: var(--text-secondary); font-weight: 600; }
+        .countdown-blocks { display: flex; gap: 8px; align-items: center; }
+        .countdown-block {
+            background: rgba(15,23,42,0.8);
+            border-radius: 8px; padding: 4px 8px;
+            text-align: center; min-width: 38px;
+        }
+        .countdown-block .num {
+            font-size: 1.1rem; font-weight: 800;
+            color: var(--accent-color);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            transition: all 0.3s;
+        }
+        .countdown-block .lbl { font-size: 0.58rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .countdown-sep { color: var(--accent-color); font-weight: 800; font-size: 1rem; animation: pulse 1s infinite; }
+        .tournament-card-info {
+            display: flex; justify-content: space-between; align-items: stretch;
+            background: rgba(15,23,42,0.5);
+            border-radius: 10px; padding: 12px; margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .info-item { text-align: center; flex: 1; padding: 0 4px; }
+        .info-item:not(:last-child) { border-right: 1px solid rgba(255,255,255,0.08); }
+        .info-item span { display: block; color: var(--text-secondary); font-size: 0.68rem; font-weight: 500; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-item strong { color: var(--text-primary); font-weight: 700; font-size: 0.9rem; }
+        .progress { height: 5px; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden; margin-top: 6px; }
+        .progress-bar { background: var(--accent-gradient); transition: width 0.5s ease; }
+        .tournament-card-spots { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px; }
+        .tournament-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tournament-card-actions .btn-sm { flex: 1; min-width: 80px; padding: 9px 12px; font-size: 0.82rem; }
+        .btn-joined { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: var(--success-color); }
+        .btn-idpass { background: linear-gradient(135deg, rgba(250,204,21,0.2), rgba(251,191,36,0.1)); border: 1px solid rgba(250,204,21,0.4); color: var(--accent-color); }
+        .btn-chat { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4); color: var(--info-color); }
+        .btn-disabled { background: rgba(255,255,255,0.06); color: var(--text-secondary); cursor: not-allowed; border: 1px solid rgba(255,255,255,0.08); }
+        .btn-join { background: var(--accent-gradient); color: #0F172A; font-weight: 700; }
+        .btn-details { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: var(--text-primary); }
+
+        /* ===== WINNER BANNER ===== */
+        .winner-banner {
+            background: linear-gradient(135deg, #7c3f00, #c97c00, #f5c842, #c97c00, #7c3f00);
+            background-size: 300% 100%;
+            animation: shimmer-gold 3s ease infinite;
+            padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+            border-top: 2px solid #f5c842;
+        }
+        @keyframes shimmer-gold { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .winner-banner-trophy { font-size: 1.6rem; flex-shrink: 0; }
+        .winner-banner-info { flex: 1; min-width: 0; }
+        .winner-banner-label { font-size: 0.62rem; font-weight: 700; color: #fff7cc; text-transform: uppercase; letter-spacing: 0.08em; }
+        .winner-banner-name { font-size: 0.92rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .winner-banner-prize { font-size: 0.8rem; font-weight: 700; color: #ffe066; background: rgba(0,0,0,0.25); border-radius: 20px; padding: 3px 10px; flex-shrink: 0; }
+
+        /* ===== HOME SECTION ===== */
+        .my-contests-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+        .stat-mini-card {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 12px 10px; text-align: center;
+            transition: all 0.2s;
+        }
+        .stat-mini-card:hover { border-color: rgba(250,204,21,0.3); box-shadow: var(--glow-accent); }
+        .stat-mini-card .val { font-size: 1.1rem; font-weight: 800; color: var(--accent-color); }
+        .stat-mini-card .key { font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+        /* ===== WALLET SECTION ===== */
+        .wallet-hero {
+            background: linear-gradient(135deg, #1E293B, #0F172A);
+            border: 1px solid rgba(250,204,21,0.2);
+            border-radius: 20px; padding: 24px;
+            text-align: center; margin-bottom: 16px;
+            position: relative; overflow: hidden;
+        }
+        .wallet-hero::before {
+            content: '';
+            position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(250,204,21,0.06) 0%, transparent 60%);
+            animation: float 6s ease-in-out infinite;
+        }
+        .wallet-balance-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .wallet-balance-val { font-size: 2.5rem; font-weight: 800; color: var(--accent-color); margin: 4px 0; }
+        .wallet-balance-sub { font-size: 0.8rem; color: var(--text-secondary); }
+        .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .wallet-action-btn {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px; padding: 16px;
+            text-align: center; cursor: pointer;
+            transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .wallet-action-btn:hover { border-color: rgba(250,204,21,0.3); transform: translateY(-2px); box-shadow: var(--glow-accent); }
+        .wallet-action-btn .icon-circle {
+            width: 48px; height: 48px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .wallet-action-btn .label { font-size: 0.82rem; font-weight: 600; }
+        .withdraw-btn .icon-circle { background: linear-gradient(135deg, rgba(239,68,68,0.3), rgba(220,38,38,0.2)); color: var(--danger-color); }
+
+        /* WITHDRAWAL SECTION */
+        .withdrawal-header-card {
+            background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(220,38,38,0.05));
+            border: 1px solid rgba(239,68,68,0.25);
+            border-radius: 16px; padding: 20px; margin-bottom: 16px;
+        }
+        .withdrawal-balance-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .withdrawal-balance-val { font-size: 1.4rem; font-weight: 800; color: var(--danger-color); }
+
+        /* ===== MATCHES SECTION ===== */
+        .matches-hero {
+            background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(37,99,235,0.05));
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 16px; padding: 16px; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .matches-hero-icon { font-size: 2.5rem; color: var(--info-color); }
+        .match-history-card {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; overflow: hidden; margin-bottom: 12px;
+        }
+        .match-history-header {
+            background: rgba(15,23,42,0.6);
+            padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .match-name { font-weight: 700; font-size: 0.9rem; }
+        .match-body { padding: 12px 14px; }
+        .match-stats { display: flex; gap: 14px; }
+        .match-stat { text-align: center; }
+        .match-stat .val { font-size: 1.1rem; font-weight: 800; }
+        .match-stat .lbl { font-size: 0.62rem; color: var(--text-secondary); text-transform: uppercase; }
+        .match-date {
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 8px; padding: 8px 12px;
+            font-size: 0.78rem; color: var(--info-color);
+            display: flex; align-items: center; gap: 6px; margin-top: 10px;
+        }
+        .match-full-time { font-weight: 600; }
+
+        /* ===== LEADERBOARD ===== */
+        .leaderboard-item {
+            display: flex; align-items: center; padding: 12px;
+            background: var(--glass-bg); border-radius: 12px; margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.2s; animation: fadeInUp 0.3s ease both;
+        }
+        .leaderboard-item:hover { transform: translateX(4px); border-color: rgba(250,204,21,0.2); }
+        .leaderboard-item:first-child { border-color: rgba(250,204,21,0.4); box-shadow: var(--glow-accent); }
+        .leaderboard-rank { font-size: 1.1rem; font-weight: 800; width: 36px; text-align: center; flex-shrink: 0; }
+        .leaderboard-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin: 0 12px; border: 2px solid rgba(255,255,255,0.15); }
+        .leaderboard-user-info { flex-grow: 1; overflow: hidden; }
+        .leaderboard-name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .leaderboard-earnings { font-weight: 700; font-size: 0.95rem; color: var(--accent-color); padding-left: 8px; }
+
+        /* ===== PROFILE ===== */
+        .profile-header-card {
+            background: linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 24px;
+            display: flex; flex-direction: column; align-items: center;
+            text-align: center; margin-bottom: 18px;
+        }
+        .profile-avatar {
+            width: 80px; height: 80px; border-radius: 50%; margin-bottom: 12px;
+            border: 3px solid var(--accent-color); object-fit: cover;
+            box-shadow: 0 0 20px rgba(250,204,21,0.3);
+            animation: float 4s ease-in-out infinite;
+        }
+        .profile-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 2px; }
+        .profile-email { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px; word-break: break-all; }
+        .profile-stats { display: flex; justify-content: space-around; width: 100%; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; }
+        .stat-item { text-align: center; flex: 1; }
+        .stat-item strong { display: block; font-size: 1.1rem; font-weight: 800; color: var(--accent-color); }
+        .stat-item span { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ===== LOGIN ===== */
+        #login-section .card {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+        }
+
+        /* ===== NOTIFICATIONS ===== */
+        .notification-item {
+            display: flex; gap: 14px; padding: 14px;
+            background: var(--glass-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; margin-bottom: 10px;
+            position: relative; transition: all 0.2s;
+            animation: slideInLeft 0.3s ease both;
+        }
+        .notification-item:hover { border-color: rgba(250,204,21,0.2); transform: translateX(4px); }
+        .notification-item-img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+        .notification-item-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 3px; }
+        .notification-item-message { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+        .notification-item-time { font-size: 0.72rem; color: var(--text-secondary); opacity: 0.7; margin-top: 6px; }
+        .unread-indicator { position: absolute; top: 10px; right: 10px; width: 9px; height: 9px; background: var(--accent-color); border-radius: 50%; border: 2px solid var(--card-bg); box-shadow: 0 0 8px var(--accent-color); animation: pulse 2s infinite; }
+
+        /* ===== CHAT ===== */
+        #chatMessagesEl { max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column-reverse; padding: 10px; }
+        .chat-bubble { padding: 8px 14px; border-radius: 18px; margin-top: 10px; max-width: 80%; word-wrap: break-word; cursor: pointer; animation: fadeInUp 0.2s ease; }
+        .my-message { background: var(--primary-button-bg); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .other-message { background: rgba(255,255,255,0.08); color: var(--text-primary); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
+        .other-message .sender-name { color: var(--accent-color); font-size: 0.75rem; font-weight: 700; display: block; margin-bottom: 2px; }
+        .msg-time { font-size: 0.68rem; opacity: 0.6; display: block; margin-top: 3px; text-align: right; }
+        .reply-quote-block { background: rgba(0,0,0,0.25); padding: 6px 10px; border-left: 3px solid var(--accent-color); border-radius: 4px; margin-bottom: 5px; font-size: 0.82rem; }
+        #chatReplyContextEl { background: rgba(15,23,42,0.9); padding: 8px 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+        /* ===== MISC ===== */
+        .text-accent { color: var(--accent-color); }
+        .text-success { color: var(--success-color) !important; }
+        .text-danger { color: var(--danger-color) !important; }
+        .text-warning { color: var(--warning-color) !important; }
+        .alert { border-radius: 10px; font-size: 0.88rem; border: 1px solid rgba(255,255,255,0.1); }
+        a { color: var(--accent-color); text-decoration: none; }
+        a:hover { color: #FBBF24; }
+        .profile-name-container { display: flex; align-items: center; gap: 8px; }
+        .edit-name-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.95rem; }
+
+        .whatsapp-float {
+            position: fixed; bottom: 82px; right: 16px;
+            width: 50px; height: 50px; background: #25D366;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            z-index: 999; box-shadow: 0 4px 16px rgba(37,211,102,0.5); text-decoration: none;
+            transition: all 0.2s; animation: float 3s ease-in-out infinite;
+        }
+        .whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 6px 22px rgba(37,211,102,0.7); }
+        .whatsapp-float svg { width: 28px; height: 28px; fill: #fff; }
+
+        #globalLoaderEl {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15,23,42,0.85);
+            display: none; align-items: center; justify-content: center; z-index: 9998;
+            backdrop-filter: blur(8px);
+        }
+        #globalLoaderEl.active { display: flex; }
+        .spinner-border { color: var(--accent-color); width: 3rem; height: 3rem; }
+
+        .profile-links .list-group { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+        .profile-links .list-group-item {
+            background: var(--glass-bg); color: var(--text-primary);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+            transition: all 0.2s;
+        }
+        .profile-links .list-group-item:hover { background: rgba(255,255,255,0.06); padding-left: 22px; }
+        .profile-links .list-group-item i { font-size: 1.1rem; width: 22px; text-align: center; }
+
+        .modal-content {
+            background: rgba(15,23,42,0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px; color: var(--text-primary);
+        }
+        .modal-header { border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .modal-footer { border-top: 1px solid rgba(255,255,255,0.08); }
+        .btn-close-white { filter: invert(1) grayscale(100%) brightness(200%); }
+
+        #securityWarning {
+            background: rgba(239,68,68,0.1); color: var(--danger-color);
+            font-size: 0.8rem; padding: 8px 14px; text-align: center;
+            border-bottom: 1px solid rgba(239,68,68,0.2); display: none;
+        }
+
+        .loading-placeholder td > div {
+            background: rgba(100,116,139,0.15); border-radius: 6px; min-height: 1.2em;
+            animation: placeholder-glow 2s ease-in-out infinite;
+        }
+        @keyframes placeholder-glow {
+            0%, 100% { background: rgba(100,116,139,0.15); }
+            50% { background: rgba(100,116,139,0.25); }
+        }
+
+/* ===== NEW WALLET REDESIGN ===== */
+.wallet-page-title { font-size: 2rem; font-weight: 800; letter-spacing: 1px; margin: 4px 2px 16px; color: var(--text-primary); }
+.wallet-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.w-stat-card {
+    background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.85));
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 16px 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+.w-stat-card.active { border-color: rgba(250,204,21,0.45); box-shadow: 0 0 18px rgba(250,204,21,0.18); }
+.w-stat-card .lbl { display:flex; align-items:center; gap:6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 14px; }
+.w-stat-card .lbl i { font-size: 0.95rem; }
+.w-stat-card .val-row { display:flex; align-items:center; gap:10px; }
+.sp-pill {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #FACC15, #F59E0B);
+    color: #0F172A; font-weight: 800; font-size: 0.78rem;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 0 12px rgba(250,204,21,0.4);
+}
+.w-stat-card .num { font-size: 1.75rem; font-weight: 800; color: var(--text-primary); }
+
+.sp-coins-row {
+    display:flex; align-items:center; gap:12px;
+    background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.85));
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 12px 14px; margin-bottom: 14px;
+}
+.sp-coins-icon { width:46px; height:46px; border-radius:12px; background: linear-gradient(135deg,#EF4444,#B91C1C); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.3rem; box-shadow: 0 0 14px rgba(239,68,68,0.35); }
+.sp-coins-info { flex:1; }
+.sp-coins-info .lbl { font-size:0.7rem; letter-spacing:1px; color:var(--text-secondary); font-weight:700; }
+.sp-coins-info .val { font-size:1.4rem; font-weight:800; color:var(--text-primary); }
+.sp-coins-cta {
+    background: transparent; border: 1.5px solid var(--accent-color); color: var(--accent-color);
+    padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size:0.82rem; letter-spacing: 1px;
+}
+.sp-coins-cta:active { transform: scale(0.96); }
+
+.wallet-action-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.wa-card {
+    background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.85));
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 22px 12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    color: var(--text-primary); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.wa-card:active { transform: scale(0.97); }
+.wa-card .wa-icon { width:60px; height:60px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; }
+.wa-card .wa-icon.red { background: linear-gradient(135deg,#EF4444,#B91C1C); color:#fff; box-shadow: 0 0 18px rgba(239,68,68,0.35); }
+.wa-card .wa-icon.muted { background: rgba(255,255,255,0.06); color: var(--text-primary); }
+.wa-card .wa-label { font-size:0.85rem; font-weight:800; letter-spacing:1.5px; }
+.wa-card.featured {
+    background: linear-gradient(135deg, rgba(239,68,68,0.18), rgba(250,204,21,0.12));
+    border-color: rgba(250,204,21,0.35);
+    box-shadow: 0 0 22px rgba(250,204,21,0.18);
+}
+
+.share-coins-bigbtn {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg,#FACC15,#F59E0B);
+    color: #0F172A; font-weight: 800; letter-spacing: 2px;
+    border: none; border-radius: 16px;
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    font-size: 1rem; box-shadow: 0 6px 22px rgba(250,204,21,0.35);
+}
+.share-coins-bigbtn:active { transform: scale(0.98); }
+
+/* Sliding bottom-sheet modal */
+.wsheet-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    z-index: 1090; display:none; opacity:0; transition: opacity 0.2s ease;
+}
+.wsheet-backdrop.show { display:block; opacity:1; }
+.wsheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
+    background: var(--secondary-bg);
+    border-radius: 20px 20px 0 0; padding: 18px 18px 24px;
+    transform: translateY(100%); transition: transform 0.28s cubic-bezier(.2,.8,.25,1);
+    border: 1px solid rgba(255,255,255,0.07); border-bottom: none;
+    max-height: 90vh; overflow-y: auto;
+}
+.wsheet.show { transform: translateY(0); }
+.wsheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.wsheet-title { font-size: 1rem; font-weight: 800; letter-spacing: 1.5px; }
+.wsheet-close { background: transparent; border:none; color: var(--text-secondary); font-size: 1.3rem; }
+.wsheet .form-label { color: var(--text-primary); font-weight: 500; font-size: 0.92rem; margin-bottom: 6px; }
+.wsheet .form-control { background: rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); color: var(--text-primary); padding: 13px 14px; border-radius: 10px; }
+.wsheet .form-control:focus { border-color: var(--accent-color); box-shadow: none; background: rgba(15,23,42,0.8); color: var(--text-primary); }
+.wsheet .helper-txt { font-size: 0.78rem; color: var(--text-secondary); margin-top: 6px; }
+.wsheet .primary-cta {
+    width:100%; padding: 14px; border-radius: 10px; border:none;
+    background: #F87171; color:#fff; font-weight: 700; font-size: 0.98rem;
+    box-shadow: 0 6px 18px rgba(239,68,68,0.35);
+}
+.wsheet .primary-cta:active { transform: scale(0.99); }
+.wsheet .ghost-cta { background: rgba(255,255,255,0.06); color: var(--text-primary); border:none; padding: 14px; border-radius: 10px; font-weight: 700; }
+.method-toggle { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom: 6px; }
+.method-toggle button {
+    padding: 14px; border-radius: 10px; border:1px solid rgba(255,255,255,0.1);
+    background: rgba(15,23,42,0.4); color: var(--text-primary); font-weight: 700; letter-spacing: 1.5px; font-size: 0.85rem;
+}
+.method-toggle button.active { background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(127,29,29,0.15)); border-color: rgba(239,68,68,0.55); color: #FCA5A5; }
+.amt-input-wrap { position: relative; }
+.amt-max-chip {
+    position:absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: #F87171; color: #fff; border:none; padding: 6px 14px; border-radius: 8px;
+    font-weight: 700; font-size: 0.78rem; letter-spacing: 1px;
+}
+.tx-item {
+    display:flex; align-items:center; gap:12px; padding: 12px 14px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; margin-bottom: 10px;
+}
+.tx-icon { width: 42px; height: 42px; border-radius: 10px; display:flex; align-items:center; justify-content:center; font-size: 1.15rem; }
+.tx-meta { flex:1; }
+.tx-desc { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
+.tx-date { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
+.tx-amt { font-weight: 800; font-size: 0.95rem; }
+
+    </style>
+</head>
+<body>
+
+<!-- ===== SPLASH SCREEN ===== -->
+<div id="splashScreen">
+    <div id="splashMediaContainer"></div>
+    <div class="splash-overlay"></div>
+    <div class="splash-logo-wrapper" id="splashLogoWrapper">
+        <div class="splash-ring"></div>
+        <div class="splash-game-title" id="splashTitle">GAMING ARENA</div>
+        <div class="splash-tagline">COMPETE • WIN • DOMINATE</div>
+    </div>
+    <div class="splash-loader-bar" id="splashLoaderBar"></div>
+</div>
+
+<div id="securityWarning">
+    <i class="bi bi-exclamation-triangle-fill"></i> <strong>Security Alert:</strong> Database rules are insecure.
+</div>
+
+<header class="app-header">
+    <div class="header-left">
+        <button class="header-back-button" id="headerBackBtnEl"><i class="bi bi-arrow-left"></i></button>
+        <img src="https://via.placeholder.com/42/FACC15/0F172A?text=G" alt="Logo" class="header-logo" id="appLogoEl">
+        <div class="header-title" id="headerTitleContainerEl">Welcome <span id="headerUserGreetingEl">Guest</span></div>
+        <div class="header-game-title" id="headerGameTitleEl"></div>
+    </div>
+    <div class="header-right">
+        <button class="notification-icon" id="notificationBtnEl">
+            <i class="bi bi-bell-fill"></i>
+            <span class="notification-badge" id="notifBadge" style="display:none;">0</span>
+        </button>
+        <button class="wallet-chip lightning-soft" id="headerWalletChipEl" style="display:none;">
+            <i class="bi bi-wallet2"></i>💎<span id="headerChipBalanceEl">0</span>
+        </button>
+    </div>
+</header>
+
+<main class="main-content">
+    <div id="globalLoaderEl"><div class="spinner-border" role="status"></div></div>
+
+    <!-- Login Section -->
+    <section id="login-section" class="section">
+        <div class="container" style="max-width:440px;">
+            <div class="card shadow-sm" style="background:var(--glass-bg);border:1px solid rgba(255,255,255,0.1);border-radius:20px;">
+                <div class="card-body p-4">
+                    <form id="emailLoginForm">
+                        <h2 class="card-title text-center mb-1" style="font-weight:800;">Welcome Back</h2>
+                        <p class="text-center mb-4" style="color:var(--text-secondary);font-size:0.85rem;">Sign in to continue</p>
+                        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="loginEmailInputEl" placeholder="name@example.com" required></div>
+                        <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="loginPasswordInputEl" placeholder="Password" required></div>
+                        <div id="loginStatus" class="mt-2"></div>
+                        <div class="d-grid mt-3"><button type="submit" class="btn-custom btn-custom-primary w-100" style="padding:12px;">Sign In</button></div>
+                        <div class="text-center mt-3">
+                            <button type="button" class="btn-custom-link" id="showForgotEl">Forgot password?</button>
+                        </div>
+                    </form>
+                    <hr style="border-color:rgba(255,255,255,0.1);margin:20px 0;">
+                    <form id="emailRegisterForm" style="display:none;">
+                        <h3 class="text-center mb-3" style="font-weight:700;">Create Account</h3>
+                        <div class="mb-3"><label class="form-label">Name</label><input type="text" class="form-control" id="regNameInputEl" placeholder="Your name" required></div>
+                        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="regEmailInputEl" placeholder="name@example.com" required></div>
+                        <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="regPasswordInputEl" placeholder="Min 6 chars" required minlength="6"></div>
+                        <div class="mb-3"><label class="form-label">Referral Code (optional)</label><input type="text" class="form-control" id="regReferralInputEl" placeholder="e.g. ABC123"></div>
+                        <div id="regStatus" class="mt-2"></div>
+                        <div class="d-grid mt-3"><button type="submit" class="btn-custom btn-custom-success w-100" style="padding:12px;">Create Account</button></div>
+                    </form>
+                    <form id="forgotPasswordForm" style="display:none;">
+                        <h3 class="text-center mb-3" style="font-weight:700;">Reset Password</h3>
+                        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="forgotEmailInputEl" required></div>
+                        <div id="forgotStatus" class="mt-2"></div>
+                        <div class="d-grid mt-3"><button type="submit" class="btn-custom btn-custom-primary w-100" style="padding:12px;">Send Reset Email</button></div>
+                    </form>
+                    <div class="text-center mt-3">
+                        <button class="btn-custom-link" id="toggleAuthModeEl">Don't have an account? <strong>Sign Up</strong></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Home Section -->
+    <section id="home-section" class="section active">
+        <div class="swiper-container swiper" id="promotionSliderEl" style="display:none;">
+            <div class="swiper-wrapper"></div>
+            <div class="swiper-pagination"></div>
+        </div>
+        <div class="section-title">My Active Contests</div>
+        <div id="homeMyContestsList"></div>
+        <p id="homeNoContests" class="text-center" style="color:var(--text-secondary);display:none;padding:20px 0;">No active contests. Join a tournament!</p>
+        <div class="section-title" style="margin-top:8px;">Choose Game</div>
+        <div class="games-grid" id="gamesListEl"></div>
+    </section>
+
+    <!-- Tournaments Section -->
+    <section id="tournaments-section" class="section">
+        <div class="tournament-tabs" id="tournamentTabsEl">
+            <button class="tab-item active" data-status="upcoming"><i class="bi bi-clock"></i> Upcoming</button>
+            <button class="tab-item" data-status="ongoing"><i class="bi bi-play-fill"></i> Live</button>
+            <button class="tab-item" data-status="completed"><i class="bi bi-flag-fill"></i> Ended</button>
+        </div>
+        <div id="tournamentsListContainer"></div>
+        <p id="noTournamentsMessage" style="display:none;" class="text-center" style="color:var(--text-secondary);padding:30px 0;"></p>
+    </section>
+
+    <!-- Wallet Section -->
+    <section id="wallet-section" class="section">
+        <h1 class="wallet-page-title">WALLET</h1>
+
+        <div class="wallet-stats-grid">
+            <div class="w-stat-card">
+                <div class="lbl"><i class="bi bi-credit-card-2-front"></i> DEPOSIT</div>
+                <div class="val-row">
+                    <div class="sp-pill">💎</div>
+                    <div class="num" id="walletDeposit">0</div>
+                </div>
+            </div>
+            <div class="w-stat-card active">
+                <div class="lbl"><i class="bi bi-trophy"></i> WINNINGS</div>
+                <div class="val-row">
+                    <div class="sp-pill">💎</div>
+                    <div class="num" id="walletWinning">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sp-coins-row">
+            <div class="sp-coins-icon"><i class="bi bi-currency-dollar"></i></div>
+            <div class="sp-coins-info">
+                <div class="lbl">BONUS 💎</div>
+                <div class="val" id="walletBonus">0</div>
+            </div>
+            <button class="sp-coins-cta" id="walletBonusConvertBtn">CONVERT</button>
+        </div>
+
+        <div class="wallet-action-grid">
+            <button class="wa-card featured" id="walletDepositBtn" type="button">
+                <div class="wa-icon red"><i class="bi bi-plus-lg"></i></div>
+                <div class="wa-label">DEPOSIT</div>
+            </button>
+            <button class="wa-card" id="walletWithdrawBtn" type="button">
+                <div class="wa-icon muted"><i class="bi bi-dash-lg"></i></div>
+                <div class="wa-label">WITHDRAW</div>
+            </button>
+            <button class="wa-card" id="walletConvertBtn" type="button">
+                <div class="wa-icon muted"><i class="bi bi-arrow-repeat"></i></div>
+                <div class="wa-label">CONVERT</div>
+            </button>
+            <button class="wa-card" id="walletHistoryBtn" type="button">
+                <div class="wa-icon muted"><i class="bi bi-clock-history"></i></div>
+                <div class="wa-label">HISTORY</div>
+            </button>
+        </div>
+
+        <button class="share-coins-bigbtn" id="walletShareBtn" type="button">
+            <i class="bi bi-share-fill"></i> SHARE COINS
+        </button>
+
+        <!-- hidden span retained for legacy header sync -->
+        <span id="walletTotalBalance" style="display:none;">0</span>
+    </section>
+
+    <!-- Wallet Bottom Sheets -->
+    <div class="wsheet-backdrop" id="wsheetBackdrop"></div>
+
+    <div class="wsheet" id="wsheetDeposit">
+        <div class="wsheet-head">
+            <div class="wsheet-title">DEPOSIT</div>
+            <button class="wsheet-close" data-wsheet-close="wsheetDeposit"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Payment ID</label>
+            <input type="text" class="form-control" id="depositPidInput" placeholder="e.g. PAY-XXXX" autocomplete="off">
+            <div class="helper-txt">Each Payment ID can be used only once. Contact admin to get one.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Amount (Auto)</label>
+            <input type="text" class="form-control" id="depositAmtPreview" placeholder="—" readonly>
+        </div>
+        <div id="depositSheetStatus" class="mb-2"></div>
+        <button class="primary-cta" id="confirmDepositBtn">Confirm Deposit</button>
+    </div>
+
+    <div class="wsheet" id="wsheetWithdraw">
+        <div class="wsheet-head">
+            <div class="wsheet-title">WITHDRAW</div>
+            <button class="wsheet-close" data-wsheet-close="wsheetWithdraw"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Method</label>
+            <div class="method-toggle" id="wMethodToggle">
+                <button type="button" class="active" data-method="easypaisa">EASYPAISA</button>
+                <button type="button" data-method="jazzcash">JAZZCASH</button>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Account Holder Name</label>
+            <input type="text" class="form-control" id="wAccountHolder" placeholder="Full name">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Mobile Number</label>
+            <input type="tel" class="form-control" id="wMobile" placeholder="03XXXXXXXXX" maxlength="11">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" id="wAmtLabel">Amount (Winning: 0 💎, Min 100)</label>
+            <input type="number" class="form-control" id="wAmount" placeholder="Enter amount">
+        </div>
+        <div id="withdrawSheetStatus" class="mb-2"></div>
+        <button class="primary-cta" id="submitWithdrawSheetBtn">Submit Withdrawal</button>
+        <div class="helper-txt text-center mt-2">Pending admin approval. Auto-refund on rejection.</div>
+    </div>
+
+    <div class="wsheet" id="wsheetConvert">
+        <div class="wsheet-head">
+            <div class="wsheet-title">CONVERT WINNINGS → DEPOSIT</div>
+            <button class="wsheet-close" data-wsheet-close="wsheetConvert"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="helper-txt mb-2" style="font-size:0.88rem;">1:1 conversion. Winning Balance: <strong style="color:var(--accent-color);" id="convertAvailable">0 💎</strong></div>
+        <div class="mb-3">
+            <label class="form-label">Amount</label>
+            <div class="amt-input-wrap">
+                <input type="number" class="form-control" id="convertAmount" placeholder="Enter amount" style="padding-right:72px;">
+                <button class="amt-max-chip" id="convertMaxBtn" type="button">MAX</button>
+            </div>
+        </div>
+        <div id="convertSheetStatus" class="mb-2"></div>
+        <button class="primary-cta" id="confirmConvertBtn">Convert Now</button>
+    </div>
+
+    <div class="wsheet" id="wsheetHistory">
+        <div class="wsheet-head">
+            <div class="wsheet-title">TRANSACTION HISTORY</div>
+            <button class="wsheet-close" data-wsheet-close="wsheetHistory"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div id="historySheetList"></div>
+    </div>
+
+    <div class="wsheet" id="wsheetShare">
+        <div class="wsheet-head">
+            <div class="wsheet-title">SHARE COINS</div>
+            <button class="wsheet-close" data-wsheet-close="wsheetShare"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Receiver Email</label>
+            <input type="email" class="form-control" id="shareEmail" placeholder="player@example.com" autocomplete="off">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" id="shareAmtLabel">Amount (Min 10 💎, Winning: 0)</label>
+            <input type="number" class="form-control" id="shareAmount" placeholder="Enter amount">
+        </div>
+        <div id="shareSheetStatus" class="mb-2"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="ghost-cta" data-wsheet-close="wsheetShare" type="button">Cancel</button>
+            <button class="primary-cta" id="confirmShareBtn">Send Coins</button>
+        </div>
+    </div>
+
+    <!-- Matches Section -->
+    <section id="matches-section" class="section">
+        <div class="matches-hero">
+            <div class="matches-hero-icon"><i class="bi bi-trophy-fill"></i></div>
+            <div>
+                <div style="font-weight:800;font-size:1.1rem;">Match History</div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);">Your complete battle record</div>
+            </div>
+        </div>
+        <div class="stats-row" id="matchStatsRow">
+            <div class="stat-mini-card"><div class="val" id="msTotalMatches">0</div><div class="key">Matches</div></div>
+            <div class="stat-mini-card"><div class="val" id="msWonMatches">0</div><div class="key">Wins</div></div>
+            <div class="stat-mini-card"><div class="val" id="msTotalEarnings">0</div><div class="key">Earned 💎</div></div>
+        </div>
+        <div class="section-title">Recent Matches</div>
+        <div id="matchHistoryListEl"></div>
+        <p id="noMatchHistoryMsg" style="display:none;text-align:center;color:var(--text-secondary);padding:30px 0;">No matches played yet. Join a tournament!</p>
+    </section>
+
+    <!-- Leaderboard Section -->
+    <section id="leaderboard-section" class="section">
+        <div class="section-title">Top Players</div>
+        <div id="leaderboardListEl"></div>
+        <p id="noLeaderboardMessageEl" style="display:none;text-align:center;color:var(--text-secondary);padding:30px 0;"></p>
+    </section>
+
+    <!-- Notifications Section -->
+    <section id="notifications-section" class="section">
+        <div class="section-title">Notifications</div>
+        <div id="notificationsListEl"></div>
+        <p id="noNotificationsMsg" style="display:none;text-align:center;color:var(--text-secondary);padding:30px 0;">No notifications yet.</p>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile-section" class="section">
+        <div class="profile-header-card">
+            <img id="profileAvatarEl" src="https://ui-avatars.com/api/?name=Guest&background=1E293B&color=FACC15&bold=true&size=80" alt="Avatar" class="profile-avatar">
+            <div class="profile-name-container">
+                <div class="profile-name" id="profileNameEl">Guest</div>
+                <button class="edit-name-btn" id="editNameBtnEl" title="Edit Name"><i class="bi bi-pencil-fill"></i></button>
+            </div>
+            <div class="profile-email" id="profileEmailEl"></div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">Referral: <strong id="profileReferralCodeEl" style="color:var(--accent-color);">—</strong></div>
+            <div class="profile-stats" style="margin-top:14px;">
+                <div class="stat-item"><strong id="profileTotalMatchesEl">0</strong><span>Matches</span></div>
+                <div class="stat-item"><strong id="profileWonMatchesEl">0</strong><span>Wins</span></div>
+                <div class="stat-item"><strong id="profileTotalEarningsEl">0</strong><span>💎 Earned</span></div>
+            </div>
+        </div>
+        <div class="profile-links">
+            <ul class="list-group">
+                <li class="list-group-item" id="profileEarningsItemEl" style="cursor:pointer;"><i class="bi bi-cash-coin" style="color:var(--success-color);"></i> Earnings & Referral<i class="bi bi-chevron-right ms-auto" style="color:var(--text-secondary);"></i></li>
+                <li class="list-group-item" style="cursor:pointer;" id="profilePrivacyEl"><i class="bi bi-shield-lock-fill" style="color:var(--info-color);"></i> Privacy Policy<i class="bi bi-chevron-right ms-auto" style="color:var(--text-secondary);"></i></li>
+                <li class="list-group-item" style="cursor:pointer;" id="profileTermsEl"><i class="bi bi-file-earmark-text-fill" style="color:var(--warning-color);"></i> Terms & Conditions<i class="bi bi-chevron-right ms-auto" style="color:var(--text-secondary);"></i></li>
+                <li class="list-group-item" style="cursor:pointer;" id="profileRefundEl"><i class="bi bi-arrow-return-left" style="color:var(--accent-color);"></i> Refund Policy<i class="bi bi-chevron-right ms-auto" style="color:var(--text-secondary);"></i></li>
+                <li class="list-group-item" style="cursor:pointer;" id="profileFairplayEl"><i class="bi bi-patch-check-fill" style="color:var(--success-color);"></i> Fair Play<i class="bi bi-chevron-right ms-auto" style="color:var(--text-secondary);"></i></li>
+                <li class="list-group-item" id="logoutBtnEl" style="cursor:pointer;"><i class="bi bi-box-arrow-right" style="color:var(--danger-color);"></i> Logout<i class="bi bi-chevron-right ms-auto" style="color:var(--text-secondary);"></i></li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Earnings Sub-section -->
+    <section id="earnings-section" class="section">
+        <div class="section-title">Earnings & Referral</div>
+        <div class="custom-card" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(5,150,105,0.05));border-color:rgba(16,185,129,0.2);">
+            <div style="font-size:0.78rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;">Total Earnings</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--success-color);">💎<span id="earningsTotal">0</span></div>
+        </div>
+        <div class="custom-card">
+            <div style="margin-bottom:10px;font-weight:700;">Your Referral Code</div>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <div style="flex:1;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px;font-size:1.1rem;font-weight:800;color:var(--accent-color);text-align:center;" id="earningsReferralCode">—</div>
+                <button class="btn-custom btn-custom-secondary" id="copyReferralBtn" style="padding:10px 14px;"><i class="bi bi-copy"></i></button>
+            </div>
+            <div style="margin-top:14px;padding:12px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:10px;">
+                <div style="font-size:0.78rem;color:var(--text-secondary);">Referral Earnings</div>
+                <div style="font-size:1.3rem;font-weight:800;color:var(--info-color);">💎<span id="earningsReferral">0</span></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" id="bottomNavEl">
+    <button class="nav-item active" data-section="home-section" id="navHome">
+        <div class="nav-indicator"></div>
+        <i class="bi bi-house-fill"></i>
+        <span>Home</span>
+        <div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" data-section="wallet-section" id="navWallet">
+        <div class="nav-indicator"></div>
+        <i class="bi bi-wallet2"></i>
+        <span>Wallet</span>
+        <div class="nav-dot" style="display:none;"></div>
+    </button>
+    <button class="nav-item" data-section="matches-section" id="navMatches">
+        <div class="nav-indicator"></div>
+        <i class="bi bi-trophy-fill"></i>
+        <span>Matches</span>
+        <div class="nav-dot" style="display:none;"></div>
+    </button>
+    <button class="nav-item" data-section="leaderboard-section" id="navLeaderboard">
+        <div class="nav-indicator"></div>
+        <i class="bi bi-bar-chart-fill"></i>
+        <span>Ranks</span>
+        <div class="nav-dot" style="display:none;"></div>
+    </button>
+    <button class="nav-item" data-section="profile-section" id="navProfile">
+        <div class="nav-indicator"></div>
+        <i class="bi bi-person-fill"></i>
+        <span>Profile</span>
+        <div class="nav-dot" style="display:none;"></div>
+    </button>
+</nav>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/9389660753" target="_blank" class="whatsapp-float" id="whatsappFloatBtn">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.093.537 4.06 1.476 5.77L0 24l6.43-1.454A11.931 11.931 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.8 9.8 0 01-5.043-1.396l-.362-.214-3.761.849.884-3.666-.235-.375A9.782 9.782 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182c5.42 0 9.818 4.398 9.818 9.818 0 5.42-4.398 9.818-9.818 9.818z"/></svg>
+</a>
+
+<!-- Modals -->
+<div class="modal fade" id="tournamentDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Tournament Details</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="tournamentDetailBody"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="joinTournamentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Join Tournament</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="joinTournamentBody">
+                <div id="joinStep1" class="step-content">
+                    <div class="mb-3"><label class="form-label">Your In-Game Username</label><input type="text" class="form-control" id="joinP1UsernameEl" placeholder="Your game username" required></div>
+                    <div class="mb-3"><label class="form-label">Your In-Game UID</label><input type="text" class="form-control" id="joinP1UidEl" placeholder="Your game UID" required></div>
+                    <div id="joinDuoFields" style="display:none;">
+                        <div class="mb-3"><label class="form-label">Partner Username</label><input type="text" class="form-control" id="joinP2UsernameEl" placeholder="Partner's username"></div>
+                        <div class="mb-3"><label class="form-label">Partner UID</label><input type="text" class="form-control" id="joinP2UidEl" placeholder="Partner's UID"></div>
+                    </div>
+                    <div id="joinFeeDisplay" class="text-center" style="background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.3);border-radius:10px;padding:14px;margin-bottom:14px;">
+                        <div style="font-size:0.78rem;color:var(--text-secondary);">Entry Fee</div>
+                        <div style="font-size:1.5rem;font-weight:800;color:var(--accent-color);">💎<span id="joinFeeAmountEl">0</span></div>
+                    </div>
+                    <div id="joinStatus" class="mt-2"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-custom btn-custom-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn-custom btn-custom-accent" id="confirmJoinBtn">Join Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="idPassModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title"><i class="bi bi-key-fill text-accent me-2"></i>Room ID & Password</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body text-center">
+                <div class="mb-3"><label class="form-label">Room ID</label><div id="idPassRoomId" style="font-size:1.5rem;font-weight:800;color:var(--accent-color);letter-spacing:4px;padding:12px;background:rgba(15,23,42,0.8);border-radius:10px;"></div></div>
+                <div><label class="form-label">Room Password</label><div id="idPassRoomPass" style="font-size:1.5rem;font-weight:800;color:var(--accent-color);letter-spacing:4px;padding:12px;background:rgba(15,23,42,0.8);border-radius:10px;"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="chatModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content" style="height:85vh;display:flex;flex-direction:column;">
+            <div class="modal-header"><h5 class="modal-title" id="chatModalTitle">Tournament Chat</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body p-0" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+                <div id="chatMessagesEl" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column-reverse;"></div>
+                <div id="chatReplyContextEl" style="display:none;">
+                    <div class="reply-context-header"><span>Replying to <strong id="replyToNameEl"></strong></span><button id="cancelReplyBtn" style="background:none;border:none;color:var(--text-secondary);font-size:1.4rem;line-height:1;">×</button></div>
+                    <p id="replyToMsgEl"></p>
+                </div>
+                <div style="padding:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px;">
+                    <input type="text" class="form-control" id="chatInputEl" placeholder="Type a message...">
+                    <button class="btn-custom btn-custom-primary" id="sendChatBtn" style="padding:8px 14px;"><i class="bi bi-send-fill"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="policyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="policyModalTitle">Policy</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="policyModalBody" style="white-space:pre-wrap;line-height:1.7;font-size:0.88rem;color:var(--text-secondary);"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script type="module">
+// ===================== FIREBASE CONFIG =====================
+// REPLACE WITH YOUR FIREBASE CONFIG
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, set, push, update, remove, onValue, off, runTransaction, serverTimestamp, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCCOBSjGDmHZATvl11aDaGDvoVY9yi9TtI",
+  authDomain: "dora-battle-zone.firebaseapp.com",
+  databaseURL: "https://dora-battle-zone-default-rtdb.firebaseio.com",
+  projectId: "dora-battle-zone",
+  storageBucket: "dora-battle-zone.firebasestorage.app",
+  messagingSenderId: "503837190201",
+  appId: "1:503837190201:web:2a88cec7d4683f031a85e8",
+  measurementId: "G-0LWGGZ6XY1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+// ===================== STATE =====================
+let currentUser = null;
+let userProfile = null;
+let appSettings = {};
+let swiperInstance = null;
+let currentSectionId = 'home-section';
+let currentTournamentGameId = null;
+let countdownIntervals = {};
+let currentJoinData = {};
+let currentReplyData = null;
+let chatListener = null;
+
+// ===================== SPLASH SCREEN =====================
+async function initSplash() {
+    const bar = document.getElementById('splashLoaderBar');
+    const splashEl = document.getElementById('splashScreen');
+    
+    // Try to load splash video from settings
+    try {
+        const s = await get(ref(db, 'settings'));
+        if (s.exists()) {
+            const settings = s.val();
+            // Update title if app name exists
+            if (settings.appName) {
+                document.getElementById('splashTitle').textContent = settings.appName.toUpperCase();
+                document.title = settings.appName;
+            }
+            // Load splash media
+            const mediaContainer = document.getElementById('splashMediaContainer');
+            if (settings.splashVideoUrl) {
+                const video = document.createElement('video');
+                video.src = settings.splashVideoUrl;
+                video.autoplay = true;
+                video.muted = true;
+                video.loop = false;
+                video.playsInline = true;
+                video.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;';
+                mediaContainer.appendChild(video);
+                // Hide default logo if video loaded
+                video.addEventListener('loadeddata', () => {
+                    document.getElementById('splashLogoWrapper').style.display = 'none';
+                });
+                video.addEventListener('error', () => {
+                    // Fallback to default splash if video fails
+                });
+            } else if (settings.splashImageUrl) {
+                const img = document.createElement('img');
+                img.src = settings.splashImageUrl;
+                img.className = 'splash-img';
+                mediaContainer.appendChild(img);
+                document.getElementById('splashLogoWrapper').style.display = 'none';
+            } else {
+                // Default animated splash
+                const def = document.createElement('div');
+                def.className = 'splash-default';
+                createParticles(def);
+                mediaContainer.appendChild(def);
+            }
+        } else {
+            const def = document.createElement('div');
+            def.className = 'splash-default';
+            createParticles(def);
+            document.getElementById('splashMediaContainer').appendChild(def);
+        }
+    } catch(e) {
+        const def = document.createElement('div');
+        def.className = 'splash-default';
+        createParticles(def);
+        document.getElementById('splashMediaContainer').appendChild(def);
+    }
+    
+    // Animate progress bar
+    setTimeout(() => { bar.style.width = '100%'; }, 100);
+    
+    // Dismiss splash
+    setTimeout(() => {
+        splashEl.classList.add('fade-out');
+        setTimeout(() => { splashEl.style.display = 'none'; }, 700);
+    }, 3200);
+}
+
+function createParticles(container) {
+    const colors = ['#FACC15','#3B82F6','#10B981','#EF4444'];
+    const pc = document.createElement('div');
+    pc.className = 'splash-particles';
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 8 + 4;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        p.style.cssText = `
+            width:${size}px;height:${size}px;background:${color};
+            left:${Math.random()*100}%;
+            animation-duration:${Math.random()*10+8}s;
+            animation-delay:${Math.random()*5}s;
+        `;
+        pc.appendChild(p);
+    }
+    container.appendChild(pc);
+}
+
+// ===================== UTILS =====================
+const $ = (id) => document.getElementById(id);
+const qs = (sel) => document.querySelector(sel);
+const qsa = (sel) => document.querySelectorAll(sel);
+
+function showLoader(show) {
+    const el = $('globalLoaderEl');
+    if (el) el.style.display = show ? 'flex' : 'none';
+}
+
+function showStatus(el, msg, type = 'danger', autohide = 5000) {
+    if (!el) return;
+    const id = 'st-' + Date.now();
+    el.innerHTML = `<div id="${id}" class="alert alert-${type} alert-dismissible fade show" role="alert">${sanitize(msg)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+    if (autohide > 0) setTimeout(() => { const a = $(id); if (a) a.remove(); }, autohide);
+}
+
+function sanitize(str) {
+    if (str == null) return '';
+    const t = document.createElement('div');
+    t.textContent = String(str);
+    return t.innerHTML;
+}
+
+function formatDate(ts) {
+    if (!ts) return 'N/A';
+    const d = new Date(typeof ts === 'number' ? ts : Number(ts));
+    if (isNaN(d)) return 'N/A';
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+           d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+function formatFullDateTime(ts) {
+    if (!ts) return 'TBA';
+    const d = new Date(ts);
+    if (isNaN(d)) return 'TBA';
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} at ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+}
+
+function getTimeRemaining(startTime) {
+    const now = Date.now();
+    const diff = startTime - now;
+    if (diff <= 0) return 'Starting...';
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    if (h > 48) return `${Math.floor(h/24)}d ${h%24}h`;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m ${s}s`;
+}
+
+function getCountdownParts(startTime) {
+    const diff = Math.max(0, startTime - Date.now());
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    return { days, hours, mins, secs, total: diff };
+}
+
+// ===================== SECTIONS =====================
+function showSection(id, pushHistory = true) {
+    // Clear old countdown intervals
+    Object.values(countdownIntervals).forEach(clearInterval);
+    countdownIntervals = {};
+
+    qsa('.section').forEach(s => s.classList.remove('active'));
+    const target = $(id);
+    if (target) target.classList.add('active');
+    currentSectionId = id;
+
+    // Back button visibility
+    const backBtn = $('headerBackBtnEl');
+    const showBack = ['tournaments-section','earnings-section','notifications-section'].includes(id);
+    if (backBtn) { backBtn.style.display = showBack ? 'flex' : 'none'; backBtn.classList.toggle('visible', showBack); }
+
+    // Update bottom nav
+    const navMap = {
+        'home-section':'navHome','tournaments-section':'navHome',
+        'wallet-section':'navWallet',
+        'matches-section':'navMatches','leaderboard-section':'navLeaderboard',
+        'profile-section':'navProfile','earnings-section':'navProfile','notifications-section':'navProfile'
+    };
+    qsa('.nav-item').forEach(n => {
+        n.classList.remove('active');
+        n.querySelector('.nav-dot').style.display = 'none';
+    });
+    const activeNav = navMap[id];
+    if (activeNav) {
+        const navEl = $(activeNav);
+        navEl?.classList.add('active');
+        if (navEl?.querySelector('.nav-dot')) navEl.querySelector('.nav-dot').style.display = 'block';
+    }
+
+    // Load section data
+    if (id === 'home-section') loadHomePageData();
+    else if (id === 'matches-section') loadMatchHistory();
+    else if (id === 'leaderboard-section') loadLeaderboardData();
+    else if (id === 'wallet-section') loadWalletData();
+    else if (id === 'notifications-section') loadNotifications();
+    else if (id === 'earnings-section') loadEarningsData();
+}
+
+// ===================== AUTH =====================
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        currentUser = user;
+        await loadUserProfile();
+        updateHeaderUI();
+        showSection('home-section');
+        document.getElementById('bottomNavEl').style.display = 'flex';
+    } else {
+        currentUser = null;
+        userProfile = null;
+        updateHeaderUI();
+        showSection('login-section');
+        document.getElementById('bottomNavEl').style.display = 'none';
+    }
+});
+
+async function loadUserProfile() {
+    if (!currentUser) return;
+    try {
+        const snap = await get(ref(db, `users/${currentUser.uid}`));
+        userProfile = snap.val() || {};
+        updateHeaderBalance();
+        // Update last login
+        await update(ref(db, `users/${currentUser.uid}`), { lastLogin: Date.now() });
+    } catch (e) { console.warn('Profile load error', e); }
+}
+
+function updateHeaderUI() {
+    const greeting = $('headerUserGreetingEl');
+    const walletChip = $('headerWalletChipEl');
+    if (currentUser) {
+        if (greeting) greeting.textContent = userProfile?.displayName?.split(' ')[0] || currentUser.email?.split('@')[0] || 'Player';
+        if (walletChip) walletChip.style.display = 'flex';
+        updateHeaderBalance();
+        // Profile avatar
+        const avatar = $('profileAvatarEl');
+        if (avatar) {
+            const name = userProfile?.displayName || 'Player';
+            avatar.src = currentUser.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1E293B&color=FACC15&bold=true&size=80`;
+        }
+        if ($('profileNameEl')) $('profileNameEl').textContent = userProfile?.displayName || 'Player';
+        if ($('profileEmailEl')) $('profileEmailEl').textContent = currentUser.email || '';
+        if ($('profileReferralCodeEl')) $('profileReferralCodeEl').textContent = userProfile?.referralCode || '—';
+        if ($('profileTotalMatchesEl')) $('profileTotalMatchesEl').textContent = userProfile?.totalMatches || 0;
+        if ($('profileWonMatchesEl')) $('profileWonMatchesEl').textContent = userProfile?.wonMatches || 0;
+        if ($('profileTotalEarningsEl')) $('profileTotalEarningsEl').textContent = (userProfile?.totalEarnings || 0).toFixed(0);
+    } else {
+        if (greeting) greeting.textContent = 'Guest';
+        if (walletChip) walletChip.style.display = 'none';
+    }
+}
+
+function updateHeaderBalance() {
+    const b = (userProfile?.balance || 0).toFixed(0);
+    if ($('headerChipBalanceEl')) $('headerChipBalanceEl').textContent = b;
+}
+
+// ===================== AUTH FORMS =====================
+$('emailLoginForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('loginEmailInputEl').value;
+    const pass = $('loginPasswordInputEl').value;
+    showLoader(true);
+    try {
+        await signInWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+        let msg = 'Login failed. Check your credentials.';
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') msg = 'Invalid email or password.';
+        else if (err.code === 'auth/user-not-found') msg = 'Account not found. Please sign up.';
+        else if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Try again later.';
+        showStatus($('loginStatus'), msg, 'danger');
+    } finally { showLoader(false); }
+});
+
+$('emailRegisterForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('regNameInputEl').value.trim();
+    const email = $('regEmailInputEl').value;
+    const pass = $('regPasswordInputEl').value;
+    const referral = $('regReferralInputEl').value.trim().toUpperCase();
+    showLoader(true);
+    try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        const bonus = appSettings.signupBonus || 10;
+        const refCode = 'REF' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const userData = {
+            uid: cred.user.uid, email, displayName: name,
+            balance: bonus, depositBalance: 0, winningCash: 0, bonusCash: bonus,
+            totalEarnings: 0, totalMatches: 0, wonMatches: 0,
+            referralCode: refCode, referredBy: referral || null,
+            createdAt: Date.now(), lastLogin: Date.now()
+        };
+        await set(ref(db, `users/${cred.user.uid}`), userData);
+        await push(ref(db, `transactions/${cred.user.uid}`), {
+            type: 'signup_bonus', amount: bonus, description: `Welcome bonus!`,
+            timestamp: serverTimestamp()
+        });
+        if (referral) {
+            const snap = await get(query(ref(db, 'users'), orderByChild('referralCode'), equalTo(referral)));
+            if (snap.exists()) {
+                const [refUid] = Object.keys(snap.val());
+                await push(ref(db, 'pendingReferrals'), {
+                    referrerId: refUid, referredId: cred.user.uid,
+                    referredEmail: email, status: 'pending', timestamp: serverTimestamp()
+                });
+            }
+        }
+    } catch (err) {
+        let msg = 'Registration failed.';
+        if (err.code === 'auth/email-already-in-use') msg = 'Email already registered. Please login.';
+        else if (err.code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
+        showStatus($('regStatus'), msg, 'danger');
+    } finally { showLoader(false); }
+});
+
+$('forgotPasswordForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('forgotEmailInputEl').value;
+    showLoader(true);
+    try {
+        await sendPasswordResetEmail(auth, email);
+        showStatus($('forgotStatus'), 'Password reset email sent! Check your inbox.', 'success');
+    } catch (err) {
+        showStatus($('forgotStatus'), 'Failed to send reset email. Check the email address.', 'danger');
+    } finally { showLoader(false); }
+});
+
+// Toggle login/register
+let authMode = 'login';
+$('toggleAuthModeEl')?.addEventListener('click', () => {
+    authMode = authMode === 'login' ? 'register' : 'login';
+    $('emailLoginForm').style.display = authMode === 'login' ? 'block' : 'none';
+    $('emailRegisterForm').style.display = authMode === 'register' ? 'block' : 'none';
+    $('forgotPasswordForm').style.display = 'none';
+    $('toggleAuthModeEl').innerHTML = authMode === 'login' ? `Don't have an account? <strong>Sign Up</strong>` : `Already have an account? <strong>Sign In</strong>`;
+});
+$('showForgotEl')?.addEventListener('click', () => {
+    $('emailLoginForm').style.display = 'none';
+    $('forgotPasswordForm').style.display = 'block';
+    $('toggleAuthModeEl').innerHTML = `Back to <strong>Sign In</strong>`;
+    authMode = 'forgot';
+});
+
+// ===================== APP SETTINGS =====================
+async function loadAppSettings() {
+    try {
+        const s = await get(ref(db, 'settings'));
+        if (s.exists()) {
+            appSettings = s.val() || {};
+            if (appSettings.logoUrl && $('appLogoEl')) $('appLogoEl').src = appSettings.logoUrl;
+            if (appSettings.appName) document.title = appSettings.appName;
+            if (appSettings.minWithdraw && $('minWithdrawAmount')) $('minWithdrawAmount').textContent = appSettings.minWithdraw;
+            if (appSettings.supportContact && $('whatsappFloatBtn')) {
+                const num = appSettings.supportContact.replace(/\D/g, '');
+                $('whatsappFloatBtn').href = `https://wa.me/${num}`;
+            }
+            if (appSettings.theme) applyTheme(appSettings.theme);
+        }
+    } catch (e) { console.warn('Settings load error', e); }
+}
+
+function applyTheme(theme) {
+    const root = document.documentElement;
+    for (const [k, v] of Object.entries(theme)) { if (v) root.style.setProperty(`--${k}`, v); }
+}
+
+// ===================== HOME =====================
+function loadHomePageData() {
+    if (!currentUser) return;
+    loadPromotions();
+    loadGames();
+    loadMyContests();
+}
+
+async function loadPromotions() {
+    const slider = $('promotionSliderEl');
+    if (!slider) return;
+    try {
+        const snap = await get(ref(db, 'promotions'));
+        const promos = snap.val() ? Object.values(snap.val()).filter(p => p.imageUrl) : [];
+        if (promos.length === 0) { slider.style.display = 'none'; return; }
+        slider.style.display = 'block';
+        const wrapper = slider.querySelector('.swiper-wrapper');
+        wrapper.innerHTML = promos.map(p => `<div class="swiper-slide">${p.link ? `<a href="${p.link}" target="_blank">` : ''}<img src="${p.imageUrl}" alt="Promo">${p.link ? '</a>' : ''}</div>`).join('');
+        if (swiperInstance) swiperInstance.destroy(true, true);
+        swiperInstance = new Swiper(slider, {
+            loop: promos.length > 1,
+            autoplay: { delay: 3500, disableOnInteraction: false },
+            pagination: { el: '.swiper-pagination', clickable: true },
+            effect: 'slide'
+        });
+    } catch(e) { console.warn('Promos error', e); }
+}
+
+async function loadGames() {
+    const list = $('gamesListEl');
+    if (!list) return;
+    list.innerHTML = '<div class="col-6"><div style="height:160px;background:rgba(255,255,255,0.05);border-radius:14px;animation:placeholder-glow 2s infinite;"></div></div>'.repeat(4);
+    try {
+        const snap = await get(ref(db, 'games'));
+        const games = snap.val() || {};
+        const active = Object.entries(games).filter(([,g]) => g.imageUrl && g.name).sort(([,a],[,b]) => (a.order||0)-(b.order||0));
+        list.innerHTML = '';
+        if (active.length === 0) { list.innerHTML = '<p class="text-center" style="color:var(--text-secondary);padding:20px;grid-column:1/-1;">No games available.</p>'; return; }
+        active.forEach(([gId, game], idx) => {
+            const div = document.createElement('div');
+            div.innerHTML = `<div class="game-card game-card-anim" style="animation-delay:${idx*0.08}s" data-id="${gId}"><img src="${game.imageUrl}" alt="${game.name}" onerror="this.src='https://via.placeholder.com/200x120/1E293B/94A3B8?text=Game'"><span>${game.name}</span></div>`;
+            div.querySelector('.game-card').addEventListener('click', () => { currentTournamentGameId = gId; loadTournamentsForGame(gId, game.name); });
+            list.appendChild(div.firstChild);
+        });
+    } catch(e) { list.innerHTML = '<p class="text-center" style="color:var(--text-secondary);grid-column:1/-1;">Could not load games.</p>'; }
+}
+
+async function loadMyContests() {
+    if (!currentUser || !userProfile) return;
+    const list = $('homeMyContestsList');
+    const noMsg = $('homeNoContests');
+    if (!list) return;
+    const joined = Object.keys(userProfile.joinedTournaments || {});
+    if (joined.length === 0) { list.innerHTML = ''; if (noMsg) noMsg.style.display = 'block'; return; }
+    if (noMsg) noMsg.style.display = 'none';
+    try {
+        const promises = joined.map(id => get(ref(db, `tournaments/${id}`)));
+        const snaps = await Promise.all(promises);
+        const cards = [];
+        snaps.forEach((snap, i) => {
+            if (snap.exists()) {
+                const t = snap.val();
+                if (t.status === 'upcoming' || t.status === 'ongoing') {
+                    cards.push({ startTime: t.startTime || 0, card: createTournamentCard(joined[i], t) });
+                }
+            }
+        });
+        cards.sort((a, b) => a.startTime - b.startTime);
+        list.innerHTML = '';
+        cards.forEach(c => list.appendChild(c.card));
+        if (cards.length === 0 && noMsg) noMsg.style.display = 'block';
+        // Start countdown timers
+        startAllCountdowns();
+    } catch(e) { console.warn('My contests error', e); }
+}
+
+function loadTournamentsForGame(gameId, gameName) {
+    currentTournamentGameId = gameId;
+    showSection('tournaments-section');
+    qsa('.tab-item').forEach(t => t.classList.remove('active'));
+    qs('.tab-item[data-status="upcoming"]')?.classList.add('active');
+    filterTournaments(gameId, 'upcoming');
+}
+
+async function filterTournaments(gameId, status) {
+    const container = $('tournamentsListContainer');
+    const noMsg = $('noTournamentsMessage');
+    if (!container) return;
+    container.innerHTML = '<div style="height:180px;background:rgba(255,255,255,0.05);border-radius:16px;animation:placeholder-glow 2s infinite;margin-bottom:14px;"></div>'.repeat(2);
+    if (noMsg) noMsg.style.display = 'none';
+    try {
+        const snap = await get(ref(db, 'tournaments'));
+        const all = snap.val() || {};
+        const matchStatus = (t) => status === 'completed' ? (t.status === 'completed' || t.status === 'result') : t.status === status;
+        const filtered = Object.entries(all).filter(([,t]) => t.gameId === gameId && matchStatus(t)).sort(([,a],[,b]) => (b.startTime||0)-(a.startTime||0));
+        container.innerHTML = '';
+        if (filtered.length === 0) { if (noMsg) { noMsg.style.display = 'block'; noMsg.textContent = 'No tournaments found.'; } return; }
+        filtered.forEach(([tId, t]) => container.appendChild(createTournamentCard(tId, t)));
+        startAllCountdowns();
+    } catch(e) {
+        container.innerHTML = '<p class="text-center" style="color:var(--text-secondary);">Could not load tournaments.</p>';
+    }
+}
+
+function createTournamentCard(tId, t) {
+    const card = document.createElement('div');
+    card.className = 'tournament-card';
+    card.dataset.tournamentId = tId;
+
+    const banner = t.bannerUrl || 'https://via.placeholder.com/400x225/1E293B/94A3B8?text=Tournament';
+    const fee = t.entryFee || 0;
+    const pool = t.prizePool || 0;
+    const perKill = t.perKillPrize || 0;
+    const regPlayers = t.registeredPlayers || {};
+    const regCount = Object.keys(regPlayers).length;
+    const maxP = t.maxPlayers || 0;
+    const spotsLeft = maxP > 0 ? Math.max(0, maxP - regCount) : Infinity;
+    const isFull = maxP > 0 && spotsLeft <= 0;
+    const isJoined = currentUser && userProfile?.joinedTournaments?.[tId];
+    const canJoin = !isJoined && !isFull && t.status === 'upcoming';
+
+    const startTime = t.startTime;
+    const fullDateTime = formatFullDateTime(startTime);
+    const isLive = t.status === 'ongoing';
+    const isEnded = t.status === 'completed' || t.status === 'result';
+
+    // Timer badge
+    let timerHtml = '';
+    if (isLive) {
+        timerHtml = `<div class="tournament-card-timer live"><i class="bi bi-broadcast timer-icon"></i> LIVE NOW</div>`;
+    } else if (isEnded) {
+        timerHtml = `<div class="tournament-card-timer" style="border-color:rgba(100,116,139,0.4);color:var(--text-secondary);"><i class="bi bi-flag-fill timer-icon"></i> ENDED</div>`;
+    } else if (t.status === 'upcoming' && startTime) {
+        timerHtml = `<div class="tournament-card-timer" data-timer-id="${tId}"><i class="bi bi-clock timer-icon"></i> <span class="timer-text">${getTimeRemaining(startTime)}</span></div>`;
+    }
+
+    // Countdown blocks (only for upcoming)
+    let countdownHtml = '';
+    if (t.status === 'upcoming' && startTime) {
+        const parts = getCountdownParts(startTime);
+        countdownHtml = `
+        <div class="tournament-countdown" data-countdown-id="${tId}">
+            <div>
+                <div class="countdown-label">Starts In</div>
+            </div>
+            <div class="countdown-blocks">
+                ${parts.days > 0 ? `<div class="countdown-block"><div class="num cd-days">${parts.days}</div><div class="lbl">Days</div></div><div class="countdown-sep">:</div>` : ''}
+                <div class="countdown-block"><div class="num cd-hours">${String(parts.hours).padStart(2,'0')}</div><div class="lbl">Hrs</div></div>
+                <div class="countdown-sep">:</div>
+                <div class="countdown-block"><div class="num cd-mins">${String(parts.mins).padStart(2,'0')}</div><div class="lbl">Min</div></div>
+                <div class="countdown-sep">:</div>
+                <div class="countdown-block"><div class="num cd-secs">${String(parts.secs).padStart(2,'0')}</div><div class="lbl">Sec</div></div>
+            </div>
+        </div>`;
+    }
+
+    // Join button
+    let joinHtml = '';
+    if (isJoined) {
+        joinHtml = `<button class="btn-custom btn-sm btn-joined" disabled><i class="bi bi-check-circle-fill"></i> Joined</button>`;
+        if (t.status === 'ongoing' || (t.status === 'upcoming' && t.showIdPass)) {
+            joinHtml += `<button class="btn-custom btn-sm btn-idpass btn-idpass-click" data-id="${tId}"><i class="bi bi-key-fill"></i> Room Info</button>`;
+        }
+        if (t.status === 'ongoing' || t.status === 'upcoming') {
+            joinHtml += `<button class="btn-custom btn-sm btn-chat btn-chat-click" data-id="${tId}" data-name="${t.name||'Tournament'}"><i class="bi bi-chat-dots-fill"></i> Chat</button>`;
+        }
+    } else if (canJoin) {
+        joinHtml = `<button class="btn-custom btn-sm btn-join btn-join-click" data-id="${tId}" data-fee="${fee}" data-mode="${t.mode||'Solo'}">💎${fee} Join <i class="bi bi-arrow-right-short"></i></button>`;
+    } else {
+        const reason = !canJoin && t.status !== 'upcoming' ? t.status?.toUpperCase() : (isFull ? 'Full' : t.status?.toUpperCase() || 'N/A');
+        joinHtml = `<button class="btn-custom btn-sm btn-disabled" disabled>${reason}</button>`;
+    }
+
+    // Progress bar
+    const progPct = maxP > 0 ? Math.min(100, (regCount/maxP)*100) : 0;
+    const spotsTxt = maxP > 0 ? `<span style="color:${spotsLeft<=5?'var(--danger-color)':'var(--accent-color)'};">${spotsLeft}</span> spots left (${regCount}/${maxP})` : 'Open';
+
+    // Winner banner
+    const winnerHtml = (isEnded && t.winnerName) ? `
+    <div class="winner-banner">
+        <div class="winner-banner-trophy">🏆</div>
+        <div class="winner-banner-info">
+            <div class="winner-banner-label">Winner</div>
+            <div class="winner-banner-name">${t.winnerName}</div>
+        </div>
+        ${t.winnerPrize ? `<div class="winner-banner-prize">💎${t.winnerPrize}</div>` : ''}
+    </div>` : '';
+
+    card.innerHTML = `
+        <img src="${banner}" alt="Banner" class="tournament-banner-image" onerror="this.style.display='none'">
+        <div class="tournament-card-content">
+            <div class="tournament-card-header">
+                <div class="tournament-card-tags">
+                    ${t.mode ? `<span>${t.mode}</span>` : ''}
+                    ${t.map ? `<span>${t.map}</span>` : ''}
+                </div>
+                ${timerHtml}
+            </div>
+            <div class="tournament-card-title">
+                <i class="bi bi-joystick"></i> ${t.name || 'Tournament'}
+            </div>
+            <div class="tournament-datetime">
+                <i class="bi bi-calendar3"></i>
+                <span>${fullDateTime}</span>
+            </div>
+            ${countdownHtml}
+            <div class="tournament-card-info">
+                <div class="info-item"><span>Prize Pool</span><strong>💎${pool}</strong></div>
+                <div class="info-item"><span>Per Kill</span><strong>💎${perKill}</strong></div>
+                <div class="info-item"><span>Entry</span><strong style="${fee>0?'color:var(--info-color);':''}">${fee>0?'💎'+fee:'Free'}</strong></div>
+            </div>
+            ${maxP > 0 ? `<div class="tournament-card-spots">${spotsTxt}<div class="progress"><div class="progress-bar" style="width:${progPct}%"></div></div></div>` : ''}
+            <div class="tournament-card-actions">
+                <button class="btn-custom btn-sm btn-details btn-details-click" data-id="${tId}">Details</button>
+                ${joinHtml}
+            </div>
+        </div>
+        ${winnerHtml}
+    `;
+
+    // Attach events
+    card.querySelector('.btn-details-click')?.addEventListener('click', () => openTournamentDetails(tId, t));
+    card.querySelector('.btn-join-click')?.addEventListener('click', (e) => openJoinModal(e.currentTarget.dataset.id, parseFloat(e.currentTarget.dataset.fee), e.currentTarget.dataset.mode));
+    card.querySelector('.btn-idpass-click')?.addEventListener('click', (e) => showIdPass(e.currentTarget.dataset.id));
+    card.querySelector('.btn-chat-click')?.addEventListener('click', (e) => openChat(e.currentTarget.dataset.id, e.currentTarget.dataset.name));
+
+    return card;
+}
+
+// ===================== COUNTDOWN TIMERS =====================
+function startAllCountdowns() {
+    // Clear old intervals
+    Object.values(countdownIntervals).forEach(clearInterval);
+    countdownIntervals = {};
+
+    const countdownEls = document.querySelectorAll('[data-countdown-id]');
+    countdownEls.forEach(el => {
+        const tId = el.dataset.countdownId;
+        // Get start time from the tournament card
+        const card = el.closest('.tournament-card');
+        if (!card) return;
+
+        // We need to find the tournament's startTime
+        // It's stored in the countdown itself
+        if (!el.dataset.startTime) {
+            // Try to find from timer
+            const timerEl = card.querySelector(`[data-timer-id="${tId}"]`);
+            return; // Will be set on next render
+        }
+        
+        const startTime = parseInt(el.dataset.startTime);
+        if (!startTime) return;
+
+        countdownIntervals[tId] = setInterval(() => {
+            const parts = getCountdownParts(startTime);
+            if (parts.total <= 0) {
+                clearInterval(countdownIntervals[tId]);
+                el.innerHTML = '<div style="color:var(--danger-color);font-weight:700;">Starting now...</div>';
+                return;
+            }
+            if (parts.days > 0) el.querySelector('.cd-days') && (el.querySelector('.cd-days').textContent = parts.days);
+            if (el.querySelector('.cd-hours')) el.querySelector('.cd-hours').textContent = String(parts.hours).padStart(2,'0');
+            if (el.querySelector('.cd-mins')) el.querySelector('.cd-mins').textContent = String(parts.mins).padStart(2,'0');
+            if (el.querySelector('.cd-secs')) el.querySelector('.cd-secs').textContent = String(parts.secs).padStart(2,'0');
+            // Update text timer too
+            const timerText = document.querySelector(`[data-timer-id="${tId}"] .timer-text`);
+            if (timerText) timerText.textContent = getTimeRemaining(startTime);
+        }, 1000);
+    });
+
+    // Better approach: get startTime from data
+    const timerEls = document.querySelectorAll('[data-timer-id]');
+    timerEls.forEach(timerEl => {
+        const tId = timerEl.dataset.timerId;
+        const card = timerEl.closest('.tournament-card');
+        const cdEl = card?.querySelector(`[data-countdown-id="${tId}"]`);
+        if (!cdEl) return;
+
+        // Get startTime from Firebase or re-fetch... 
+        // Since we already set it during render, we need to store it
+    });
+}
+
+// Improved: Store startTime on countdown elements during rendering
+function createTournamentCardWithTimer(tId, t) {
+    const card = createTournamentCard(tId, t);
+    const cdEl = card.querySelector(`[data-countdown-id="${tId}"]`);
+    if (cdEl && t.startTime) {
+        cdEl.dataset.startTime = t.startTime;
+        // Start countdown immediately
+        const interval = setInterval(() => {
+            const parts = getCountdownParts(t.startTime);
+            if (parts.total <= 0) {
+                clearInterval(interval);
+                delete countdownIntervals[tId];
+                if (cdEl.querySelector('.cd-secs')) cdEl.querySelector('.cd-secs').textContent = '00';
+                return;
+            }
+            const daysEl = cdEl.querySelector('.cd-days');
+            if (daysEl) daysEl.textContent = parts.days;
+            const hEl = cdEl.querySelector('.cd-hours');
+            if (hEl) hEl.textContent = String(parts.hours).padStart(2,'0');
+            const mEl = cdEl.querySelector('.cd-mins');
+            if (mEl) mEl.textContent = String(parts.mins).padStart(2,'0');
+            const sEl = cdEl.querySelector('.cd-secs');
+            if (sEl) sEl.textContent = String(parts.secs).padStart(2,'0');
+            const timerText = card.querySelector(`[data-timer-id="${tId}"] .timer-text`);
+            if (timerText) timerText.textContent = getTimeRemaining(t.startTime);
+        }, 1000);
+        countdownIntervals[tId] = interval;
+    }
+    return card;
+}
+
+// Override createTournamentCard to use the timer version
+const _originalCreateCard = createTournamentCard;
+// We'll patch cards after rendering
+
+// Re-write filter function to use timer
+async function filterTournamentsWithTimer(gameId, status) {
+    const container = $('tournamentsListContainer');
+    const noMsg = $('noTournamentsMessage');
+    if (!container) return;
+    container.innerHTML = '<div style="height:180px;background:rgba(255,255,255,0.05);border-radius:16px;animation:placeholder-glow 2s infinite;margin-bottom:14px;"></div>'.repeat(2);
+    if (noMsg) noMsg.style.display = 'none';
+    try {
+        const snap = await get(ref(db, 'tournaments'));
+        const all = snap.val() || {};
+        const matchStatus = (t) => status === 'completed' ? (t.status === 'completed' || t.status === 'result') : t.status === status;
+        const filtered = Object.entries(all).filter(([,t]) => t.gameId === gameId && matchStatus(t)).sort(([,a],[,b]) => (b.startTime||0)-(a.startTime||0));
+        container.innerHTML = '';
+        if (filtered.length === 0) { if (noMsg) { noMsg.style.display = 'block'; noMsg.textContent = 'No tournaments found.'; } return; }
+        filtered.forEach(([tId, t]) => container.appendChild(createTournamentCardWithTimer(tId, t)));
+    } catch(e) {
+        container.innerHTML = '<p class="text-center" style="color:var(--text-secondary);">Could not load tournaments.</p>';
+    }
+}
+
+// ===================== TOURNAMENT ACTIONS =====================
+function openTournamentDetails(tId, t) {
+    const modal = new bootstrap.Modal($('tournamentDetailModal'));
+    const body = $('tournamentDetailBody');
+    const fullDateTime = formatFullDateTime(t.startTime);
+    const regPlayers = t.registeredPlayers || {};
+    const regCount = Object.keys(regPlayers).length;
+    body.innerHTML = `
+        <img src="${t.bannerUrl||'https://via.placeholder.com/400x225/1E293B/94A3B8?text=Tournament'}" style="width:100%;border-radius:10px;margin-bottom:14px;" onerror="this.style.display='none'">
+        <h5 style="font-weight:800;">${t.name || 'Tournament'}</h5>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;">
+            <div style="background:rgba(15,23,42,0.8);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:0.7rem;color:var(--text-secondary);">PRIZE POOL</div><div style="font-size:1.2rem;font-weight:800;color:var(--accent-color);">💎${t.prizePool||0}</div></div>
+            <div style="background:rgba(15,23,42,0.8);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:0.7rem;color:var(--text-secondary);">ENTRY FEE</div><div style="font-size:1.2rem;font-weight:800;color:${t.entryFee>0?'var(--info-color)':'var(--success-color)'};">${t.entryFee>0?'💎'+t.entryFee:'FREE'}</div></div>
+            <div style="background:rgba(15,23,42,0.8);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:0.7rem;color:var(--text-secondary);">PER KILL</div><div style="font-size:1.2rem;font-weight:800;">💎${t.perKillPrize||0}</div></div>
+            <div style="background:rgba(15,23,42,0.8);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:0.7rem;color:var(--text-secondary);">PLAYERS</div><div style="font-size:1.2rem;font-weight:800;">${regCount}/${t.maxPlayers||'∞'}</div></div>
+        </div>
+        <div style="background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.2);border-radius:10px;padding:12px;margin-bottom:12px;">
+            <div style="font-size:0.72rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Match Date & Time</div>
+            <div style="font-weight:700;color:var(--accent-color);"><i class="bi bi-calendar3-event"></i> ${fullDateTime}</div>
+        </div>
+        ${t.mode ? `<div style="margin-bottom:8px;"><span style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);border-radius:20px;padding:4px 12px;font-size:0.8rem;font-weight:600;color:var(--info-color);">Mode: ${t.mode}</span></div>` : ''}
+        ${t.map ? `<div style="margin-bottom:8px;"><span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:4px 12px;font-size:0.8rem;font-weight:600;color:var(--success-color);">Map: ${t.map}</span></div>` : ''}
+        ${t.description ? `<div style="margin-top:12px;padding:12px;background:rgba(15,23,42,0.6);border-radius:10px;font-size:0.85rem;color:var(--text-secondary);line-height:1.7;white-space:pre-wrap;">${sanitize(t.description)}</div>` : ''}
+    `;
+    modal.show();
+}
+
+function openJoinModal(tId, fee, mode) {
+    if (!currentUser) { alert('Please login first.'); return; }
+    currentJoinData = { tId, fee, mode };
+    const feeEl = $('joinFeeAmountEl');
+    if (feeEl) feeEl.textContent = mode === 'Duo' ? fee * 2 : fee;
+    const duoFields = $('joinDuoFields');
+    if (duoFields) duoFields.style.display = mode === 'Duo' ? 'block' : 'none';
+    new bootstrap.Modal($('joinTournamentModal')).show();
+}
+
+$('confirmJoinBtn')?.addEventListener('click', async () => {
+    const { tId, fee, mode } = currentJoinData;
+    const p1u = $('joinP1UsernameEl')?.value.trim();
+    const p1uid = $('joinP1UidEl')?.value.trim();
+    if (!p1u || !p1uid) { showStatus($('joinStatus'), 'Enter your in-game username and UID.', 'warning'); return; }
+    const actualFee = mode === 'Duo' ? fee * 2 : fee;
+    const balance = userProfile?.balance || 0;
+    if (balance < actualFee) { showStatus($('joinStatus'), `Insufficient balance. Need 💎${actualFee}.`, 'danger'); return; }
+    showLoader(true);
+    try {
+        const snap = await get(ref(db, `tournaments/${tId}`));
+        const t = snap.val();
+        const uRef = ref(db, `users/${currentUser.uid}`);
+        await runTransaction(uRef, (p) => {
+            if (!p) return p;
+            if ((p.depositBalance || 0) < actualFee) throw new Error('Insufficient deposit balance. Please deposit or convert winnings to deposit first.');
+            p.depositBalance = (p.depositBalance || 0) - actualFee;
+            p.balance = Math.max(0, (p.balance || 0) - actualFee);
+            p.joinedTournaments = p.joinedTournaments || {};
+            p.joinedTournaments[tId] = true;
+            return p;
+        });
+        const playerData = { joinedAt: serverTimestamp(), gameUid: p1uid, p1_username: p1u, p1_uid: p1uid };
+        if (mode === 'Duo') {
+            playerData.p2_username = $('joinP2UsernameEl')?.value.trim() || '';
+            playerData.p2_uid = $('joinP2UidEl')?.value.trim() || '';
+        }
+        await update(ref(db, `tournaments/${tId}/registeredPlayers/${currentUser.uid}`), playerData);
+        await push(ref(db, `transactions/${currentUser.uid}`), {
+            type: 'tournament_join', amount: -actualFee, description: `Joined: ${t.name}`, timestamp: serverTimestamp()
+        });
+        await loadUserProfile();
+        bootstrap.Modal.getInstance($('joinTournamentModal'))?.hide();
+        showStatus($('joinStatus'), '', 'success');
+    } catch(e) {
+        showStatus($('joinStatus'), `Error: ${e.message}`, 'danger');
+    } finally { showLoader(false); }
+});
+
+async function showIdPass(tId) {
+    const snap = await get(ref(db, `tournaments/${tId}`));
+    const t = snap.val();
+    const modal = new bootstrap.Modal($('idPassModal'));
+    if ($('idPassRoomId')) $('idPassRoomId').textContent = t.roomId || '—';
+    if ($('idPassRoomPass')) $('idPassRoomPass').textContent = t.roomPassword || '—';
+    modal.show();
+}
+
+// ===================== CHAT =====================
+function openChat(tId, name) {
+    if ($('chatModalTitle')) $('chatModalTitle').textContent = name || 'Tournament Chat';
+    const modal = new bootstrap.Modal($('chatModal'));
+    modal.show();
+    if (chatListener) { off(ref(db, `chats/${tId}`)); chatListener = null; }
+    const messagesEl = $('chatMessagesEl');
+    messagesEl.innerHTML = '<p style="text-align:center;color:var(--text-secondary);font-size:0.85rem;">Loading messages...</p>';
+    const chatRef = ref(db, `chats/${tId}`);
+    chatListener = onValue(query(chatRef, orderByChild('timestamp')), (snap) => {
+        const msgs = [];
+        snap.forEach(child => msgs.push({ id: child.key, ...child.val() }));
+        messagesEl.innerHTML = '';
+        msgs.reverse().forEach(msg => {
+            const isMe = msg.uid === currentUser?.uid;
+            const div = document.createElement('div');
+            div.className = `chat-bubble ${isMe ? 'my-message' : 'other-message'}`;
+            div.dataset.msgId = msg.id;
+            div.innerHTML = `
+                ${!isMe ? `<span class="sender-name">${sanitize(msg.displayName || 'Player')}</span>` : ''}
+                ${msg.replyTo ? `<div class="reply-quote-block"><span class="sender-name">${sanitize(msg.replyTo.name)}</span><p>${sanitize(msg.replyTo.text)}</p></div>` : ''}
+                <span>${sanitize(msg.text)}</span>
+                <span class="msg-time">${msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : ''}</span>
+            `;
+            div.addEventListener('click', () => {
+                currentReplyData = { id: msg.id, name: msg.displayName || 'Player', text: msg.text };
+                $('replyToNameEl').textContent = currentReplyData.name;
+                $('replyToMsgEl').textContent = currentReplyData.text;
+                $('chatReplyContextEl').style.display = 'block';
+                $('chatInputEl')?.focus();
+            });
+            messagesEl.appendChild(div);
+        });
+        if (msgs.length === 0) messagesEl.innerHTML = '<p style="text-align:center;color:var(--text-secondary);font-size:0.85rem;">No messages yet. Say hello!</p>';
+    });
+
+    $('sendChatBtn').onclick = async () => {
+        const text = $('chatInputEl')?.value.trim();
+        if (!text || !currentUser) return;
+        const msgData = { uid: currentUser.uid, displayName: userProfile?.displayName || 'Player', text, timestamp: Date.now() };
+        if (currentReplyData) { msgData.replyTo = { id: currentReplyData.id, name: currentReplyData.name, text: currentReplyData.text.slice(0, 80) }; }
+        await push(chatRef, msgData);
+        if ($('chatInputEl')) $('chatInputEl').value = '';
+        currentReplyData = null;
+        if ($('chatReplyContextEl')) $('chatReplyContextEl').style.display = 'none';
+    };
+
+    $('cancelReplyBtn').onclick = () => { currentReplyData = null; if ($('chatReplyContextEl')) $('chatReplyContextEl').style.display = 'none'; };
+
+    $('chatModal').addEventListener('hidden.bs.modal', () => { off(chatRef); chatListener = null; currentReplyData = null; }, { once: true });
+}
+
+// ===================== WALLET =====================
+const wSheetEls = () => ({ backdrop: $('wsheetBackdrop') });
+function openSheet(id) {
+    const el = $(id), bd = $('wsheetBackdrop');
+    if (!el || !bd) return;
+    bd.classList.add('show');
+    requestAnimationFrame(() => el.classList.add('show'));
+}
+function closeSheet(id) {
+    const el = $(id), bd = $('wsheetBackdrop');
+    if (!el) return;
+    el.classList.remove('show');
+    setTimeout(() => {
+        const anyOpen = document.querySelectorAll('.wsheet.show').length > 0;
+        if (!anyOpen && bd) bd.classList.remove('show');
+    }, 280);
+}
+document.querySelectorAll('[data-wsheet-close]').forEach(b => {
+    b.addEventListener('click', () => closeSheet(b.getAttribute('data-wsheet-close')));
+});
+$('wsheetBackdrop')?.addEventListener('click', () => {
+    document.querySelectorAll('.wsheet.show').forEach(el => el.classList.remove('show'));
+    $('wsheetBackdrop').classList.remove('show');
+});
+
+async function loadWalletData() {
+    if (!currentUser) return;
+    await loadUserProfile();
+    const total = (userProfile?.balance || 0).toFixed(2);
+    const winning = (userProfile?.winningCash || 0).toFixed(0);
+    const bonus = (userProfile?.bonusCash || 0).toFixed(0);
+    const deposit = (userProfile?.depositBalance || 0).toFixed(0);
+    if ($('walletTotalBalance')) $('walletTotalBalance').textContent = total;
+    if ($('walletWinning')) $('walletWinning').textContent = winning;
+    if ($('walletBonus')) $('walletBonus').textContent = bonus;
+    if ($('walletDeposit')) $('walletDeposit').textContent = deposit;
+}
+
+function txIconFor(type) {
+    const map = {
+        deposit: { i: 'bi-arrow-down-circle-fill', bg: 'linear-gradient(135deg,#10B981,#059669)' },
+        withdrawal: { i: 'bi-arrow-up-circle-fill', bg: 'linear-gradient(135deg,#EF4444,#B91C1C)' },
+        withdrawal_refund: { i: 'bi-arrow-counterclockwise', bg: 'linear-gradient(135deg,#F59E0B,#D97706)' },
+        tournament_join: { i: 'bi-controller', bg: 'linear-gradient(135deg,#3B82F6,#1D4ED8)' },
+        tournament_winnings: { i: 'bi-trophy-fill', bg: 'linear-gradient(135deg,#FACC15,#F59E0B)' },
+        tournament_winner_prize: { i: 'bi-trophy-fill', bg: 'linear-gradient(135deg,#FACC15,#F59E0B)' },
+        signup_bonus: { i: 'bi-gift-fill', bg: 'linear-gradient(135deg,#8B5CF6,#6D28D9)' },
+        referral_bonus: { i: 'bi-people-fill', bg: 'linear-gradient(135deg,#06B6D4,#0891B2)' },
+        coin_convert: { i: 'bi-arrow-left-right', bg: 'linear-gradient(135deg,#F59E0B,#D97706)' },
+        share_sent: { i: 'bi-send-fill', bg: 'linear-gradient(135deg,#EF4444,#B91C1C)' },
+        share_received: { i: 'bi-gift-fill', bg: 'linear-gradient(135deg,#10B981,#059669)' }
+    };
+    return map[type] || { i: 'bi-receipt', bg: 'rgba(100,116,139,0.4)' };
+}
+
+async function loadHistorySheet() {
+    const container = $('historySheetList');
+    if (!container || !currentUser) return;
+    container.innerHTML = '<div style="height:60px;background:rgba(255,255,255,0.05);border-radius:12px;animation:placeholder-glow 2s infinite;margin-bottom:8px;"></div>'.repeat(3);
+    try {
+        const snap = await get(ref(db, `transactions/${currentUser.uid}`));
+        const txns = [];
+        snap.forEach(c => txns.push(c.val()));
+        txns.sort((a,b) => (b.timestamp||0)-(a.timestamp||0));
+        container.innerHTML = '';
+        if (txns.length === 0) { container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:20px;">No transactions yet.</p>'; return; }
+        txns.slice(0, 60).forEach(tx => {
+            const ic = txIconFor(tx.type);
+            const positive = (tx.amount || 0) >= 0;
+            const sign = positive ? '+' : '-';
+            const color = positive ? '#10B981' : '#EF4444';
+            const div = document.createElement('div');
+            div.className = 'tx-item';
+            div.innerHTML = `
+                <div class="tx-icon" style="background:${ic.bg};color:#fff;"><i class="bi ${ic.i}"></i></div>
+                <div class="tx-meta">
+                    <div class="tx-desc">${sanitize(tx.description || tx.type)}</div>
+                    <div class="tx-date">${formatDate(tx.timestamp)}</div>
+                </div>
+                <div class="tx-amt" style="color:${color};">${sign}${Math.abs(tx.amount||0)} 💎</div>
+            `;
+            container.appendChild(div);
+        });
+    } catch(e) { container.innerHTML = '<p style="text-align:center;color:var(--danger-color);">Could not load transactions.</p>'; }
+}
+
+// ----- Wallet action button wiring -----
+$('walletDepositBtn')?.addEventListener('click', () => {
+    if ($('depositPidInput')) $('depositPidInput').value = '';
+    if ($('depositAmtPreview')) $('depositAmtPreview').value = '';
+    if ($('depositSheetStatus')) $('depositSheetStatus').innerHTML = '';
+    openSheet('wsheetDeposit');
+});
+
+let depositLookupTimer = null;
+$('depositPidInput')?.addEventListener('input', (e) => {
+    clearTimeout(depositLookupTimer);
+    const code = e.target.value.trim().toUpperCase();
+    if ($('depositAmtPreview')) $('depositAmtPreview').value = '';
+    if (!code) return;
+    depositLookupTimer = setTimeout(async () => {
+        try {
+            const snap = await get(ref(db, `paymentIds/${code}`));
+            if (!snap.exists()) { if ($('depositAmtPreview')) $('depositAmtPreview').value = ''; return; }
+            const d = snap.val();
+            if ($('depositAmtPreview')) $('depositAmtPreview').value = d.redeemed ? 'Already used' : `${d.amount || 0} 💎`;
+        } catch(_) {}
+    }, 350);
+});
+
+$('confirmDepositBtn')?.addEventListener('click', async () => {
+    if (!currentUser) return;
+    const code = ($('depositPidInput')?.value || '').trim().toUpperCase();
+    const status = $('depositSheetStatus');
+    if (!code) { showStatus(status, 'Enter a Payment ID.', 'warning'); return; }
+    showLoader(true);
+    try {
+        const snap = await get(ref(db, `paymentIds/${code}`));
+        if (!snap.exists()) throw new Error('Invalid Payment ID.');
+        const data = snap.val();
+        if (data.redeemed) throw new Error('This Payment ID has already been used.');
+        const amt = data.amount || 0;
+        await runTransaction(ref(db, `users/${currentUser.uid}`), (p) => {
+            if (!p) return p;
+            p.balance = (p.balance || 0) + amt;
+            p.depositBalance = (p.depositBalance || 0) + amt;
+            return p;
+        });
+        await update(ref(db, `paymentIds/${code}`), { redeemed: true, redeemedBy: currentUser.uid, redeemedAt: serverTimestamp() });
+        await push(ref(db, `transactions/${currentUser.uid}`), { type: 'deposit', amount: amt, description: `Payment ID redeemed: ${code}`, timestamp: serverTimestamp() });
+        await loadUserProfile();
+        await loadWalletData();
+        showStatus(status, `💎${amt} added to your Deposit Balance!`, 'success');
+        setTimeout(() => closeSheet('wsheetDeposit'), 900);
+    } catch(e) { showStatus(status, `Error: ${e.message}`, 'danger'); }
+    finally { showLoader(false); }
+});
+
+// Withdraw
+let currentWithdrawMethod = 'easypaisa';
+document.querySelectorAll('#wMethodToggle button').forEach(b => {
+    b.addEventListener('click', () => {
+        document.querySelectorAll('#wMethodToggle button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        currentWithdrawMethod = b.getAttribute('data-method');
+    });
+});
+
+$('walletWithdrawBtn')?.addEventListener('click', () => {
+    const minW = appSettings.minWithdraw || 100;
+    const winning = Math.floor(userProfile?.winningCash || 0);
+    if ($('wAmtLabel')) $('wAmtLabel').textContent = `Amount (Winning: ${winning} 💎, Min ${minW})`;
+    if ($('withdrawSheetStatus')) $('withdrawSheetStatus').innerHTML = '';
+    if ($('wAmount')) $('wAmount').value = '';
+    openSheet('wsheetWithdraw');
+});
+
+$('submitWithdrawSheetBtn')?.addEventListener('click', async () => {
+    if (!currentUser) return;
+    const status = $('withdrawSheetStatus');
+    const amount = parseFloat($('wAmount')?.value);
+    const name = $('wAccountHolder')?.value.trim();
+    const mobile = $('wMobile')?.value.trim();
+    const minW = appSettings.minWithdraw || 100;
+    const available = userProfile?.winningCash || 0;
+    if (!name) { showStatus(status, 'Account holder name required.', 'warning'); return; }
+    if (!/^03\d{9}$/.test(mobile)) { showStatus(status, 'Enter valid mobile (03XXXXXXXXX).', 'warning'); return; }
+    if (!amount || amount < minW) { showStatus(status, `Minimum withdrawal is 💎${minW}.`, 'warning'); return; }
+    if (amount > available) { showStatus(status, `Insufficient winning balance. Available: 💎${available.toFixed(0)}`, 'danger'); return; }
+    showLoader(true);
+    try {
+        await runTransaction(ref(db, `users/${currentUser.uid}`), (p) => {
+            if (!p) return p;
+            if ((p.winningCash || 0) < amount) throw new Error('Insufficient balance.');
+            p.winningCash = (p.winningCash || 0) - amount;
+            p.balance = Math.max(0, (p.balance || 0) - amount);
+            return p;
+        });
+        await push(ref(db, 'withdrawals'), {
+            userId: currentUser.uid, userEmail: currentUser.email,
+            displayName: userProfile?.displayName || '',
+            amount, method: currentWithdrawMethod, accountHolder: name, mobile,
+            status: 'pending', timestamp: serverTimestamp()
+        });
+        await push(ref(db, `transactions/${currentUser.uid}`), {
+            type: 'withdrawal', amount: -amount, description: `Withdrawal via ${currentWithdrawMethod.toUpperCase()}`, timestamp: serverTimestamp()
+        });
+        await loadUserProfile(); await loadWalletData();
+        showStatus(status, 'Withdrawal request submitted!', 'success');
+        setTimeout(() => closeSheet('wsheetWithdraw'), 900);
+    } catch(e) { showStatus(status, `Error: ${e.message}`, 'danger'); }
+    finally { showLoader(false); }
+});
+
+// Convert
+function openConvertSheet() {
+    const wc = Math.floor(userProfile?.winningCash || 0);
+    if ($('convertAvailable')) $('convertAvailable').textContent = `${wc} 💎`;
+    if ($('convertAmount')) $('convertAmount').value = '';
+    if ($('convertSheetStatus')) $('convertSheetStatus').innerHTML = '';
+    openSheet('wsheetConvert');
+}
+$('walletConvertBtn')?.addEventListener('click', openConvertSheet);
+$('walletBonusConvertBtn')?.addEventListener('click', openConvertSheet);
+$('convertMaxBtn')?.addEventListener('click', () => {
+    const wc = Math.floor(userProfile?.winningCash || 0);
+    if ($('convertAmount')) $('convertAmount').value = wc;
+});
+
+$('confirmConvertBtn')?.addEventListener('click', async () => {
+    if (!currentUser) return;
+    const status = $('convertSheetStatus');
+    const amt = parseFloat($('convertAmount')?.value);
+    const wc = userProfile?.winningCash || 0;
+    if (!amt || amt <= 0) { showStatus(status, 'Enter a valid amount.', 'warning'); return; }
+    if (amt > wc) { showStatus(status, `Insufficient. Available: ${wc.toFixed(0)} 💎`, 'danger'); return; }
+    showLoader(true);
+    try {
+        await runTransaction(ref(db, `users/${currentUser.uid}`), (p) => {
+            if (!p) return p;
+            if ((p.winningCash || 0) < amt) throw new Error('Insufficient.');
+            p.winningCash -= amt;
+            p.depositBalance = (p.depositBalance || 0) + amt;
+            return p;
+        });
+        await push(ref(db, `transactions/${currentUser.uid}`), { type: 'coin_convert', amount: 0, description: `Converted 💎${amt} Winning → Deposit`, timestamp: serverTimestamp() });
+        await loadUserProfile(); await loadWalletData();
+        showStatus(status, `Converted ${amt} 💎 to deposit!`, 'success');
+        setTimeout(() => closeSheet('wsheetConvert'), 900);
+    } catch(e) { showStatus(status, `Error: ${e.message}`, 'danger'); }
+    finally { showLoader(false); }
+});
+
+// History
+$('walletHistoryBtn')?.addEventListener('click', () => { openSheet('wsheetHistory'); loadHistorySheet(); });
+
+// Share Coins
+$('walletShareBtn')?.addEventListener('click', () => {
+    const winning = Math.floor(userProfile?.winningCash || 0);
+    const minS = appSettings.minShare || 10;
+    if ($('shareAmtLabel')) $('shareAmtLabel').textContent = `Amount (Min ${minS} 💎, Winning: ${winning})`;
+    if ($('shareEmail')) $('shareEmail').value = '';
+    if ($('shareAmount')) $('shareAmount').value = '';
+    if ($('shareSheetStatus')) $('shareSheetStatus').innerHTML = '';
+    openSheet('wsheetShare');
+});
+
+$('confirmShareBtn')?.addEventListener('click', async () => {
+    if (!currentUser) return;
+    const status = $('shareSheetStatus');
+    const email = ($('shareEmail')?.value || '').trim().toLowerCase();
+    const amt = parseFloat($('shareAmount')?.value);
+    const minS = appSettings.minShare || 10;
+    const winning = userProfile?.winningCash || 0;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showStatus(status, 'Enter a valid email.', 'warning'); return; }
+    if (email === (currentUser.email || '').toLowerCase()) { showStatus(status, 'You cannot share with yourself.', 'warning'); return; }
+    if (!amt || amt < minS) { showStatus(status, `Minimum share is ${minS} 💎.`, 'warning'); return; }
+    if (amt > winning) { showStatus(status, `Only winning balance can be shared. Available: ${winning.toFixed(0)} 💎`, 'danger'); return; }
+    showLoader(true);
+    try {
+        // Find recipient by email
+        const usersSnap = await get(ref(db, 'users'));
+        let recipientId = null, recipientName = '';
+        usersSnap.forEach(c => {
+            const u = c.val();
+            if ((u.email || '').toLowerCase() === email) { recipientId = c.key; recipientName = u.displayName || ''; }
+        });
+        if (!recipientId) throw new Error('No user found with that email.');
+        if (recipientId === currentUser.uid) throw new Error('You cannot share with yourself.');
+
+        await runTransaction(ref(db, `users/${currentUser.uid}`), (p) => {
+            if (!p) return p;
+            if ((p.winningCash || 0) < amt) throw new Error('Insufficient winning balance.');
+            p.winningCash = (p.winningCash || 0) - amt;
+            p.balance = Math.max(0, (p.balance || 0) - amt);
+            return p;
+        });
+        await runTransaction(ref(db, `users/${recipientId}`), (p) => {
+            if (!p) return p;
+            p.winningCash = (p.winningCash || 0) + amt;
+            p.balance = (p.balance || 0) + amt;
+            return p;
+        });
+        const desc = `Sent to ${email}`;
+        await push(ref(db, `transactions/${currentUser.uid}`), { type: 'share_sent', amount: -amt, description: desc, timestamp: serverTimestamp() });
+        await push(ref(db, `transactions/${recipientId}`), { type: 'share_received', amount: amt, description: `Received from ${currentUser.email}`, timestamp: serverTimestamp() });
+        await loadUserProfile(); await loadWalletData();
+        showStatus(status, `Sent ${amt} 💎 to ${email}!`, 'success');
+        setTimeout(() => closeSheet('wsheetShare'), 1000);
+    } catch(e) { showStatus(status, `Error: ${e.message}`, 'danger'); }
+    finally { showLoader(false); }
+});
+
+// ===================== MATCHES =====================
+async function loadMatchHistory() {
+    if (!currentUser) return;
+    await loadUserProfile();
+    if ($('msTotalMatches')) $('msTotalMatches').textContent = userProfile?.totalMatches || 0;
+    if ($('msWonMatches')) $('msWonMatches').textContent = userProfile?.wonMatches || 0;
+    if ($('msTotalEarnings')) $('msTotalEarnings').textContent = (userProfile?.totalEarnings || 0).toFixed(0);
+
+    const list = $('matchHistoryListEl');
+    const noMsg = $('noMatchHistoryMsg');
+    if (!list) return;
+    const history = userProfile?.matchHistory || {};
+    const matches = Object.entries(history);
+    if (matches.length === 0) {
+        list.innerHTML = '';
+        if (noMsg) noMsg.style.display = 'block';
+        return;
+    }
+    if (noMsg) noMsg.style.display = 'none';
+    list.innerHTML = '';
+    matches.sort(([,a],[,b]) => (b.date||0)-(a.date||0));
+    for (const [tId, match] of matches) {
+        let tName = match.tournamentName || 'Tournament';
+        // Try to get full tournament info
+        try {
+            const snap = await get(ref(db, `tournaments/${tId}`));
+            if (snap.exists()) { const t = snap.val(); tName = t.name || tName; }
+        } catch(e) {}
+
+        const div = document.createElement('div');
+        div.className = 'match-history-card';
+        const fullDate = match.date ? formatFullDateTime(match.date) : 'N/A';
+        div.innerHTML = `
+            <div class="match-history-header">
+                <div class="match-name"><i class="bi bi-joystick" style="color:var(--accent-color);"></i> ${sanitize(tName)}</div>
+                <div style="font-size:0.8rem;color:${match.rank===1?'var(--accent-color)':'var(--text-secondary)'};">Rank #${match.rank || 'N/A'}</div>
+            </div>
+            <div class="match-body">
+                <div class="match-stats">
+                    <div class="match-stat"><div class="val" style="color:var(--danger-color);">${match.kills || 0}</div><div class="lbl">Kills</div></div>
+                    <div class="match-stat"><div class="val" style="color:${(match.earnings||0)>0?'var(--success-color)':'var(--text-secondary)'};">💎${match.earnings || 0}</div><div class="lbl">Earned</div></div>
+                    <div class="match-stat"><div class="val" style="color:${match.rank===1?'var(--accent-color)':'var(--text-secondary)'}">#${match.rank || 'N/A'}</div><div class="lbl">Rank</div></div>
+                </div>
+                <div class="match-date"><i class="bi bi-calendar3-event"></i> <span class="match-full-time">${fullDate}</span></div>
+            </div>
+        `;
+        list.appendChild(div);
+    }
+}
+
+// ===================== LEADERBOARD =====================
+async function loadLeaderboardData() {
+    if (!currentUser) return;
+    const listEl = $('leaderboardListEl');
+    const noMsg = $('noLeaderboardMessageEl');
+    if (!listEl) return;
+    listEl.innerHTML = '<div style="height:60px;background:rgba(255,255,255,0.05);border-radius:12px;animation:placeholder-glow 2s infinite;margin-bottom:10px;"></div>'.repeat(5);
+    if (noMsg) noMsg.style.display = 'none';
+    try {
+        const snap = await get(ref(db, 'users'));
+        const users = [];
+        snap.forEach(c => { const u = c.val(); if (u && (u.totalEarnings > 0 || u.wonMatches > 0)) users.push(u); });
+        users.sort((a,b) => (b.totalEarnings||0)-(a.totalEarnings||0));
+        listEl.innerHTML = '';
+        if (users.length === 0) { if (noMsg) { noMsg.style.display = 'block'; noMsg.textContent = 'No winners yet. Be the first!'; } return; }
+        const rankIcons = ['🥇','🥈','🥉'];
+        const rankColors = ['#FFD700','#C0C0C0','#CD7F32'];
+        users.slice(0, 50).forEach((u, i) => {
+            const rank = i + 1;
+            const name = u.displayName || u.email?.split('@')[0] || 'Player';
+            const photo = u.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1E293B&color=FACC15&bold=true&size=45`;
+            const isMe = u.uid === currentUser?.uid;
+            const div = document.createElement('div');
+            div.className = 'leaderboard-item';
+            div.style.animationDelay = `${i * 0.04}s`;
+            if (isMe) div.style.borderColor = 'rgba(99,102,241,0.5)';
+            div.innerHTML = `
+                <div class="leaderboard-rank" style="${rank <= 3 ? `color:${rankColors[rank-1]}` : ''}">${rank <= 3 ? rankIcons[rank-1] : '#'+rank}</div>
+                <img src="${photo}" alt="${name}" class="leaderboard-avatar" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1E293B&color=FACC15&bold=true&size=45'">
+                <div class="leaderboard-user-info">
+                    <div class="leaderboard-name">${sanitize(name)}${isMe ? ' <span style="font-size:0.7rem;color:var(--accent-color);">(You)</span>' : ''}</div>
+                    <div style="font-size:0.7rem;color:var(--text-secondary);">${u.wonMatches||0} win${u.wonMatches!==1?'s':''}</div>
+                </div>
+                <div class="leaderboard-earnings">💎${(u.totalEarnings||0).toLocaleString('en-IN')}</div>
+            `;
+            listEl.appendChild(div);
+        });
+    } catch(e) { listEl.innerHTML = '<p style="text-align:center;color:var(--danger-color);">Could not load leaderboard.</p>'; }
+}
+
+// ===================== NOTIFICATIONS =====================
+async function loadNotifications() {
+    if (!currentUser) return;
+    const list = $('notificationsListEl');
+    const noMsg = $('noNotificationsMsg');
+    if (!list) return;
+    list.innerHTML = '';
+
+    // Personal notifications
+    const personalNotifs = [];
+    try {
+        const snap = await get(ref(db, `users/${currentUser.uid}/notifications`));
+        snap.forEach(c => personalNotifs.push({ id: c.key, ...c.val() }));
+    } catch(e) {}
+
+    // Global notifications
+    const globalNotifs = [];
+    try {
+        const snap = await get(ref(db, 'notifications'));
+        snap.forEach(c => globalNotifs.push({ id: c.key, ...c.val() }));
+    } catch(e) {}
+
+    const all = [...personalNotifs, ...globalNotifs].sort((a,b) => (b.timestamp||0)-(a.timestamp||0));
+    if (all.length === 0) { if (noMsg) noMsg.style.display = 'block'; return; }
+    if (noMsg) noMsg.style.display = 'none';
+
+    all.slice(0, 50).forEach((n, i) => {
+        const div = document.createElement('div');
+        div.className = 'notification-item';
+        div.style.animationDelay = `${i * 0.05}s`;
+        div.innerHTML = `
+            ${n.imageUrl ? `<img src="${n.imageUrl}" alt="Notif" class="notification-item-img" onerror="this.style.display='none'">` : `<div style="width:56px;height:56px;background:rgba(59,130,246,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;"><i class="bi bi-bell-fill" style="color:var(--accent-color);"></i></div>`}
+            <div class="notification-item-content">
+                <div class="notification-item-title">${sanitize(n.title || 'Notification')}</div>
+                <div class="notification-item-message">${sanitize(n.message || '')}</div>
+                <div class="notification-item-time"><i class="bi bi-clock"></i> ${formatDate(n.timestamp)}</div>
+            </div>
+            <div class="unread-indicator"></div>
+        `;
+        list.appendChild(div);
+    });
+
+    // Update badge
+    const badge = $('notifBadge');
+    if (badge) { badge.textContent = all.length > 9 ? '9+' : all.length; badge.style.display = all.length > 0 ? 'flex' : 'none'; }
+}
+
+// ===================== EARNINGS =====================
+function loadEarningsData() {
+    if (!userProfile) return;
+    if ($('earningsTotal')) $('earningsTotal').textContent = (userProfile.totalEarnings || 0).toFixed(2);
+    if ($('earningsReferral')) $('earningsReferral').textContent = (userProfile.referralEarnings || 0).toFixed(2);
+    if ($('earningsReferralCode')) $('earningsReferralCode').textContent = userProfile.referralCode || '—';
+}
+
+$('copyReferralBtn')?.addEventListener('click', () => {
+    const code = $('earningsReferralCode')?.textContent;
+    if (code && code !== '—') { navigator.clipboard?.writeText(code); alert('Referral code copied!'); }
+});
+
+// ===================== PROFILE =====================
+$('logoutBtnEl')?.addEventListener('click', async () => { if (confirm('Logout?')) { await signOut(auth); } });
+$('profileEarningsItemEl')?.addEventListener('click', () => showSection('earnings-section'));
+$('notificationBtnEl')?.addEventListener('click', () => showSection('notifications-section'));
+$('headerBackBtnEl')?.addEventListener('click', () => showSection('wallet-section'));
+
+$('editNameBtnEl')?.addEventListener('click', async () => {
+    const newName = prompt('Enter new name:', userProfile?.displayName || '');
+    if (!newName?.trim()) return;
+    showLoader(true);
+    try {
+        await updateProfile(currentUser, { displayName: newName.trim() });
+        await update(ref(db, `users/${currentUser.uid}`), { displayName: newName.trim() });
+        if (userProfile) userProfile.displayName = newName.trim();
+        updateHeaderUI();
+    } catch(e) { alert('Error: ' + e.message); }
+    finally { showLoader(false); }
+});
+
+// Policy modals
+['profilePrivacyEl','profileTermsEl','profileRefundEl','profileFairplayEl'].forEach(id => {
+    $(id)?.addEventListener('click', () => {
+        const map = { profilePrivacyEl: ['Privacy Policy', 'policyPrivacy'], profileTermsEl: ['Terms & Conditions', 'policyTerms'], profileRefundEl: ['Refund Policy', 'policyRefund'], profileFairplayEl: ['Fair Play', 'policyFairPlay'] };
+        const [title, key] = map[id];
+        const modal = new bootstrap.Modal($('policyModal'));
+        if ($('policyModalTitle')) $('policyModalTitle').textContent = title;
+        if ($('policyModalBody')) $('policyModalBody').textContent = appSettings[key] || 'Policy content not available.';
+        modal.show();
+    });
+});
+
+// Bottom Nav events
+qsa('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const section = btn.dataset.section;
+        if (section) showSection(section);
+    });
+});
+
+// Tournament tabs
+$('tournamentTabsEl')?.addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab-item');
+    if (!tab || !currentTournamentGameId) return;
+    qsa('.tab-item').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    filterTournamentsWithTimer(currentTournamentGameId, tab.dataset.status);
+});
+
+// ===================== INIT =====================
+async function init() {
+    await loadAppSettings();
+    await initSplash();
+}
+
+init();
+</script>
+
+</body>
+</html>
